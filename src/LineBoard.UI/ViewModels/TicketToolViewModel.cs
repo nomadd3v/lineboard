@@ -23,7 +23,7 @@ public sealed class TicketLineRow
 }
 
 /// <summary>
-/// The built-in Ticket Format Tool (moved here from the old LineBoard.TicketTool exe, 2026-10-05).
+/// The built-in Ticket Format Tool (moved here from the old LineBoard.TicketTool exe).
 /// Pick a captured ticket, see each decoded line labelled with what the parser did with it and
 /// the order the board would get, tune the rules, SAVE. Labels and preview come from
 /// <see cref="EscPosParser.Trace"/>, i.e. the listener's own parser with the edited rules, so
@@ -150,7 +150,7 @@ public partial class TicketToolViewModel : ObservableObject
     [ObservableProperty] private TicketLineRow? _selectedLine;
 
     /// <summary>True when the selected line is hidden by one of the custom strip lines, so the
-    /// button undoes it (the owner, 2026-10-06: "click again to undo").</summary>
+    /// button undoes it.</summary>
     public bool SelectedLineIsStripped => FindCustomStrip(SelectedLine?.StripText) is not null;
     public string StripButtonText => SelectedLineIsStripped ? "UNSTRIP LINE" : "STRIP LINE";
 

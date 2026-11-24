@@ -293,7 +293,7 @@ public class ThemeInvariantTests
         Assert.Single(b.Orders.GetDeletedOrders());
     }
 
-    // ── Hardening regressions found in the 2026-08-26 audit ──────────────────────────────
+    // ── Hardening regressions ──────────────────────────────
 
     private static KdsOrder FeedCopy(KdsOrder o) => new()
     {

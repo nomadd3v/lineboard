@@ -24,7 +24,7 @@ namespace LineBoard.Browser;
 ///   settings  -> RemoteSettingsService (the KDS's, read-only; the SETTINGS buttons disable)
 ///   licence   -> RemoteLicenseService (licensed-by-server: shows the KDS's own state)
 ///   listener  -> RemoteListenerStatus (the KDS's listener health, or "lost the KDS")
-///   chime     -> none (the kiosk owns the sound)
+///   chime     -> none (the KDS owns the sound)
 /// </summary>
 internal static class Program
 {
@@ -92,7 +92,7 @@ internal static class Program
         _ => new FontFamily(SansFamily),
     };
 
-    // ?zoom=0.7 - this screen's own BOARD ZOOM (a phone or a 50" TV is rarely the kiosk's panel).
+    // ?zoom=0.7 - this screen's own BOARD ZOOM (a phone or a large TV is rarely the same size as the KDS panel).
     private static double? ZoomFrom(Uri page)
     {
         foreach (var part in page.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))

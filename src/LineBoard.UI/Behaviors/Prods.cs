@@ -10,7 +10,7 @@ using Avalonia.VisualTree;
 namespace LineBoard.UI.Behaviors;
 
 /// <summary>
-/// One-shot attention prods (the owner's spike, spike-strobe-timer.html), driven by a token from the
+/// One-shot attention prods, driven by a token from the
 /// card view-model. A token that MOVES fires the prod; the initial binding of a token (old value
 /// 0, which a view-model never produces) only arms it, so a container recreated for an existing
 /// card does not replay the last prod.
@@ -55,6 +55,7 @@ public static class Prods
 
     // ── Timer pop: the clock scales to 1.35x, hits the accent colour at the peak, eases back. ──
 
+    /// <summary>Scales the timer text up to its peak and back while easing its colour to the skin's pop accent and back; both are render-only and released at the end.</summary>
     private static void PlayTimerPop(TextBlock tb)
     {
         if (tb.RenderTransform is not ScaleTransform scale)
@@ -73,7 +74,7 @@ public static class Prods
 
         Run(tb, TimerPopDuration, p =>
         {
-            // ease-out over the whole timeline, peak at 25% (the spike's tpop keyframes)
+            // ease-out over the whole timeline, peak at 25% of the timeline
             var e = EaseOut(p);
             var k = e < 0.25 ? e / 0.25 : 1 - (e - 0.25) / 0.75;
             scale.ScaleX = scale.ScaleY = 1 + (TimerPopPeakScale - 1) * k;
@@ -87,6 +88,7 @@ public static class Prods
 
     // ── Age flash: the band starts at the flash colour with dark text and eases into its new colour. ──
 
+    /// <summary>Snaps the band to the flash colour (dark text on its labels) and eases back to the band's real colours; needs a Border or Panel band and the KdsAgeFlash resource.</summary>
     private static void PlayAgeFlash(Control band)
     {
         var flash     = FindColor(band, "KdsAgeFlash");
@@ -119,8 +121,8 @@ public static class Prods
         }
 
         // The ease-to colours are re-read every frame from the NON-animated value: the flash can
-        // start before the card's new urgency class restyles the band (2026-10-15: the amber bands
-        // now take dark text), and a colour captured at the start would ease to the OLD one and
+        // start before the card's new urgency class restyles the band (the amber bands
+        // take dark text), and a colour captured at the start would ease to the OLD one and
         // then snap when the hold is released.
         Run(band, AgeFlashDuration, p =>
         {
@@ -137,6 +139,7 @@ public static class Prods
 
     // ── plumbing ──
 
+    /// <summary>Drives <paramref name="frame"/> with progress 0..1 on each animation frame for <paramref name="duration"/>, stopping early if the control leaves the visual tree; <paramref name="done"/> always runs once (immediately when there is no top level).</summary>
     private static void Run(Control owner, TimeSpan duration, Action<double> frame, Action done)
     {
         var top = TopLevel.GetTopLevel(owner);

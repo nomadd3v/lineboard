@@ -73,7 +73,7 @@ public partial class SettingsView : UserControl
         // placed so the 1024-wide kiosk lands on the 2-column layout: at 3-across its cards
         // would be ~300px, too narrow for a stepper's two 64px buttons plus a 4-digit readout.
         // Never 4-across: the rows hold three steppers, and a fourth column is an empty slot.
-        // PHONE (2026-10-17): under 600 px every card gets the full width, skin tiles go two-up.
+        // PHONE: under 600 px every card gets the full width, skin tiles go two-up.
         bool phone = width < LineBoard.UI.ViewModels.KdsViewModel.CompactNarrowBelow;
         Classes.Set("phone", phone);
         var cols = phone ? 1 : width < 1100 ? 2 : 3;

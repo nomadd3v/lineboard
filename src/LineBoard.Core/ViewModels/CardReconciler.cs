@@ -31,12 +31,12 @@ public readonly record struct CardPlan(KdsOrder? Order, TicketPart? Part, int Pa
 /// The incremental card-pane reconcile — the core of the arrival-wedge fix, extracted here (Avalonia-
 /// free) so the invariants the perf win rests on are unit-testable, not just "verified by reading".
 ///
-/// Mirrors low-end tablet's per-card retained-view model: a ticket owns its card for life; an arrival adds
+/// Keeps a retained view model per card: a ticket owns its card for life; an arrival adds
 /// ONE card, a bump removes ONE, and everything else mutates in place via <see cref="OrderCardViewModel.SyncFrom"/>.
-/// This replaced a Clear()+recreate-all rebuild that cost 50-138ms and scaled with card count on the
-/// Atom kiosk, stalling the UI thread every second under a ~1/sec arrival storm.
+/// A Clear()+recreate-all rebuild would cost 50-138ms and scale with card count on a
+/// low-power kiosk, stalling the UI thread every second under a ~1/sec arrival storm.
 ///
-/// Long tickets carry over (2026-10-05): a ticket may render as several PART cards, so cards are
+/// Long tickets carry over: a ticket may render as several PART cards, so cards are
 /// matched on <see cref="OrderCardViewModel.CardKey"/> (order + part), not on the order id. Part 0
 /// of a ticket keeps its card when the ticket splits or merges back, so its prods do not reset.
 /// </summary>
@@ -69,7 +69,7 @@ public static class CardReconciler
     /// Reconcile <paramref name="target"/> to render exactly <paramref name="desired"/> cards in
     /// order - ticket parts and spacers - reusing every card whose key is already rendered.
     /// </summary>
-    // PERF INSTRUMENTATION (2026-10-17, Fire TV lever B): where a reconcile spends its time.
+    // PERF INSTRUMENTATION: where a reconcile spends its time.
     // Accumulated across the two panes of one rebuild; KdsViewModel reads and resets them.
     public static long InsertTicks, MoveTicks, SyncTicks;
     public static void ResetTicks() => InsertTicks = MoveTicks = SyncTicks = 0;

@@ -5,9 +5,9 @@ using LineBoard.Core.Licensing;
 namespace LineBoard.Core.Services;
 
 /// <summary>
-/// LICENSE on the LAN settings page (2026-10-18, the owner: "we need to fix licensing on android
-/// anyways"). On Android the license file is app-private and the release APK is not debuggable,
-/// so this page is how a license reaches a Fire TV / low-end tablet / phone. Windows gets it too.
+/// LICENSE on the LAN settings page. On Android the license file is app-private and the release
+/// APK is not debuggable, so this page is how a license reaches a TV box / tablet / phone.
+/// Windows gets it too.
 ///
 ///  GET  /         shows a LICENSE card: status, edition, customer, expiry, this device's ID.
 ///  GET  /license  the same card on its own.

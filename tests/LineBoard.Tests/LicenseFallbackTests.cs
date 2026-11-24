@@ -4,7 +4,7 @@ using LineBoard.Core.Licensing;
 namespace LineBoard.Tests;
 
 /// <summary>
-/// License fallback (the owner, 2026-10-05). When the current Windows user has no %APPDATA% license,
+/// License fallback. When the current Windows user has no %APPDATA% license,
 /// the KDS also uses the install-folder backup (C:\KDS\license.key). The user's license comes
 /// first, but the BEST valid result wins, so an expired per-user license can never hide a valid
 /// install-folder one.

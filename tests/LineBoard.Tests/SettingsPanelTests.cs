@@ -4,8 +4,7 @@ using LineBoard.UI.Views;
 namespace LineBoard.Tests;
 
 /// <summary>
-/// Settings as a panel on wide screens (the owner, 2026-10-05: "do they have to take the whole
-/// screen? hard for mouse users"). These pin which screens get the panel, and the close rule:
+/// Settings as a panel on wide screens (a full-screen page is awkward for mouse users). These pin which screens get the panel, and the close rule:
 /// X / Esc never throw edits away silently, and the backdrop does nothing.
 /// </summary>
 public class SettingsPanelTests

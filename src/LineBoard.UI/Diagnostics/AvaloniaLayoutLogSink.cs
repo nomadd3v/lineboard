@@ -5,7 +5,7 @@ namespace LineBoard.UI.Diagnostics;
 
 /// <summary>
 /// Routes Avalonia's own layout-pass log lines ("Started layout pass. To measure: N ...",
-/// "Layout pass finished in Xms") into the KDS log, so a slow frame on a Fire TV can be read as
+/// "Layout pass finished in Xms") into the KDS log, so a slow frame on a low-end TV box can be read as
 /// "one huge pass" vs "many passes" without a profiler. Installed by the Android head only.
 /// </summary>
 public sealed class AvaloniaLayoutLogSink : ILogSink

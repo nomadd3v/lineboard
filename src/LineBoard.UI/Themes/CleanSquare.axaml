@@ -43,11 +43,11 @@
 
   <!-- Completion states -->
   <SolidColorBrush x:Key="KdsDone">#9AA0A6</SolidColorBrush>
-  <!-- Polish pass (2026-10-15): a done line was #9AA0A6 / a 0.55-opacity modifier, 2.5-2.6:1 on the
-       white card. Slate + strike-through reads as done and still reads at 5.8:1. Card-only key:
+  <!-- A done line in #9AA0A6 or a 0.55-opacity modifier is only 2.5-2.6:1 on the
+       white card. Slate + strike-through reads as done and stays legible (5.8:1). Card-only key:
        KdsSecondary also colours text on the black board, where this slate would be too dark. -->
   <SolidColorBrush x:Key="KdsDoneLine">#5F6670</SolidColorBrush>
-  <!-- Polish pass (2026-10-15): an open allergy line sits on yellow; modifier text on it is 6.3:1 or better. -->
+  <!-- An open allergy line sits on yellow; modifier text on it is 6.3:1 or better. -->
   <SolidColorBrush x:Key="KdsAllergen">#FFE14D</SolidColorBrush>
   <SolidColorBrush x:Key="KdsDoneText">#FFFFFF</SolidColorBrush>
   <SolidColorBrush x:Key="KdsVerified">#146CE2</SolidColorBrush>
@@ -57,9 +57,9 @@
 
   <!-- Ticket status band. Matches the reference: bold saturated red / orange bands with
        white text; new/normal gets a calmer blue rather than going saturated everywhere. -->
-  <!-- Polish pass (2026-10-15): band colours deepened so white text clears 4.5:1 (normal blue was
-       3.9:1, overdue red 4.3:1). Amber bands (rush, warning) take dark text instead: white on
-       #F2994A was 2.2:1. -->
+  <!-- Band colours are deep enough for white text to clear 4.5:1 (a lighter
+       normal blue is 3.9:1, a lighter overdue red 4.3:1). Amber bands (rush, warning) take dark
+       text instead: white on #F2994A is 2.2:1. -->
   <SolidColorBrush x:Key="KdsStatusNormal">#1D5FD1</SolidColorBrush>
   <SolidColorBrush x:Key="KdsStatusRush">#FF6B35</SolidColorBrush>
   <SolidColorBrush x:Key="KdsStatusWarning">#F2994A</SolidColorBrush>

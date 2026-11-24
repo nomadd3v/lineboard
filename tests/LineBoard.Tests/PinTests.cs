@@ -12,7 +12,7 @@ using LineBoard.UI.ViewModels;
 namespace LineBoard.Tests;
 
 /// <summary>
-/// BOARD PIN and ADMIN PIN (2026-10-05): hashing, lockout, session tokens, the kiosk rules, the
+/// BOARD PIN and ADMIN PIN: hashing, lockout, session tokens, the kiosk rules, the
 /// support reset code, and the HTTP / WebSocket gates over real sockets.
 /// </summary>
 public class PinTests
@@ -463,7 +463,7 @@ public class PinTests
         public void Dispose()
         {
             Server.Stop();
-            try { Directory.Delete(Root, true); } catch { }
+            try { Directory.Delete(Root, true); } catch { /* best-effort temp cleanup */ }
         }
     }
 

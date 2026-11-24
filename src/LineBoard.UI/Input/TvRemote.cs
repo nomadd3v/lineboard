@@ -4,7 +4,7 @@ using LineBoard.Core.Enums;
 namespace LineBoard.UI.Input;
 
 /// <summary>
-/// Fire TV / Android TV remote support (2026-10-16). The Android head turns it on and translates the
+/// Fire TV / Android TV remote support. The Android head turns it on and translates the
 /// remote's own buttons into F-keys (MainActivity.DispatchKeyEvent); the board handles those here, ahead
 /// of the configurable bump-bar map, so a remapped bump bar never steals a remote button:
 ///   ≡ Menu  -> F9: open Settings (closes it again while open)

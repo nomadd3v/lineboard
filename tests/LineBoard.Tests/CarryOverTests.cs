@@ -13,7 +13,7 @@ using LineBoard.UI.ViewModels;
 namespace LineBoard.Tests;
 
 /// <summary>
-/// LONG TICKETS: CARRY OVER (the owner, 2026-10-05). A ticket taller than the board continues on the
+/// LONG TICKETS: CARRY OVER. A ticket taller than the board continues on the
 /// next card(s) instead of scrolling inside its own. These pin the pure split / page rules and the
 /// "parts are ONE ticket" behaviour (bump, taps, recall, selection) end to end through the real
 /// view-model and its commands.
@@ -244,7 +244,7 @@ public class CarryOverTests
         Assert.Equal(1, only.PartCount);
     }
 
-    // ── ALLOW CROSSING (the owner, 2026-10-05): a split ticket may cross a page boundary ──────────
+    // ── ALLOW CROSSING: a split ticket may cross a page boundary ──────────
 
     [Fact]
     public void Planner_Default_AllowsCrossing_NoEmptySlots()
@@ -482,7 +482,7 @@ public class CarryOverTests
             Assert.True(KdsSettings.IsCarryOverMode(null));
             Assert.False(KdsSettings.IsCarryOverMode("scroll"));
         }
-        finally { try { File.Delete(path); } catch { } }
+        finally { try { File.Delete(path); } catch { /* best-effort temp cleanup */ } }
     }
 
     // ── Helpers ─────────────────────────────────────────────────────────────────────────────

@@ -19,7 +19,7 @@ public static class CarryOverPlanner
 {
     /// <summary>
     /// Keep a split ticket on one page by pushing it to the next page with empty spacer slots.
-    /// OFF (the owner, 2026-10-05: "ALLOW CROSSING"): a split ticket may cross a page boundary, so
+    /// OFF: a split ticket may cross a page boundary, so
     /// there are no empty slots and the most tickets fit per page. A part that lands on the next
     /// page still reads CONT'D n/N, and every part still acts on the whole ticket. The spacer
     /// machinery stays (and is tested) in case this is ever turned back on; no setting.
@@ -123,13 +123,13 @@ public static class CarryOverPlanner
     }
 
     /// <summary>
-    /// Low-end heads (Fire TV, 2026-10-16): building a card - template + first measure - costs
-    /// ~3-5 ms per control, so a bump that admits a 4-part ticket into the render window spent
+    /// Low-end heads: building a card - template + first measure - costs
+    /// ~3-5 ms per control, so a bump that admits a 4-part ticket into the render window spends
     /// 0.6-1.3 s inside the bump's own layout pass. Admit at most <paramref name="maxNew"/>
     /// not-yet-rendered cards per pass (board order; spacers are free and always kept; the
     /// <paramref name="mustBuild"/> keys - the selection's first part and the part holding the
     /// selected item - are always built, but NOT every part of the selected ticket: a 9-part
-    /// ticket at the front of the queue was exactly the 0.8 s pass) and report whether more are
+    /// ticket at the front of the queue alone costs about 0.8 s) and report whether more are
     /// waiting so the caller can admit the rest on idle passes, one at a time.
     /// </summary>
     public static (IReadOnlyList<CardPlan> Plans, bool Deferred) StaggerAdmissions(

@@ -5,11 +5,11 @@ namespace LineBoard.Core.ViewModels;
 /// <summary>
 /// Works out what a modifier line MEANS, so the gutter mark in front of it tells the truth.
 ///
-/// The gutter used to be a hardcoded "+" on every modifier, which made a removal render as
+/// The gutter mark depends on the modifier's meaning: a hardcoded "+" on every modifier would render a removal as
 /// "+ No Sour Cream" — a line that reads, at a glance across a kitchen, as an instruction to ADD
 /// something. Cooks scan the marks, not the sentences; a wrong mark is worse than no mark.
 ///
-/// Marks are deliberately PURE ASCII. The kitchen tablet has previously dropped or substituted
+/// Marks are deliberately PURE ASCII. Some kitchen devices drop or substitute
 /// glyphs (that is why the item state box is drawn as vector geometry rather than a font check),
 /// so no fraction, arrow or multiplication sign is used here.
 /// </summary>
@@ -52,7 +52,7 @@ public static class ModifierSemantics
 
     // An allergy note is a SAFETY line, not a preparation tweak, so it outranks everything else.
     private static readonly Regex AllergenRx = new(
-        // al+[eé]rg: Spanish tickets print "ALERGIA" / "Alérgeno" (2026-10-15).
+        // al+[eé]rg: Spanish tickets print "ALERGIA" / "Alérgeno".
         @"(?:al+[eé]rg|anaphyla|celiac|coeliac|epi\s*pen|cross\s*contam)",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 

@@ -170,7 +170,7 @@ public class InstallerForm : Form
         // A RAW port's host field must be a BARE address. "10.0.0.65:9100" (address AND port)
         // makes Windows try to resolve a host literally called "10.0.0.65:9100", so jobs leave
         // the queue and vanish - it looks exactly like "the POS prints but the KDS shows
-        // nothing" (kitchen tablet, 2026-08-26). Split the port off rather than baking it in.
+        // nothing". Split the port off rather than baking it in.
         var hostPort = System.Text.RegularExpressions.Regex.Match(ip, @"^(?<host>[^:\s]+):(?<port>\d{1,5})$");
         if (hostPort.Success && int.TryParse(hostPort.Groups["port"].Value, out int inlinePort)
             && inlinePort >= 1 && inlinePort <= 65535)

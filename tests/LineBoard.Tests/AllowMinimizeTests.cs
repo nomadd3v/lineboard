@@ -5,7 +5,7 @@ using LineBoard.UI.ViewModels;
 namespace LineBoard.Tests;
 
 /// <summary>
-/// ALLOW MINIMIZE (the owner, 2026-10-06). OFF must stay the default - an upgrade or a reset must
+/// ALLOW MINIMIZE. OFF must stay the default - an upgrade or a reset must
 /// never quietly turn a locked kitchen kiosk into a window staff can Alt-Tab away from.
 /// </summary>
 public class AllowMinimizeTests : IDisposable

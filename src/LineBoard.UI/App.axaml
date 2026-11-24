@@ -6,7 +6,7 @@
         <FluentTheme />
         <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
 
-        <!-- ── Chrome polish (2026-10-17): keep Fluent's templates, drop Fluent's LOOK ──────────
+        <!-- ── Chrome: keep Fluent's templates, drop Fluent's LOOK ──────────
              Fluent is a desktop theme: grey hover fills, an accent-blue focus ring, 16px scrollbars
              with arrow buttons. On a touch KDS a hover state sticks after every tap and none of
              those colours come from the skin. These are app-wide defaults; every view and skin

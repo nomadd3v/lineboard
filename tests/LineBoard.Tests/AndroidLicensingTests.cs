@@ -10,7 +10,7 @@ using LineBoard.Core.Settings;
 namespace LineBoard.Tests;
 
 /// <summary>
-/// Licensing on Android (2026-10-18): a per-device machine id, paste-install from the LAN page,
+/// Licensing on Android: a per-device machine id, paste-install from the LAN page,
 /// upgrade-only live re-check (a running board never locks), and the Android tailnet proof - a
 /// verified check-in with the licence server's renewal service (mocked here) - with remote revocation.
 /// Every service here runs on throwaway keys and a temp directory; nothing touches the real
@@ -23,7 +23,7 @@ public class AndroidLicensingTests : IDisposable
     private static readonly string MainPub = Convert.ToBase64String(MainKey.ExportSubjectPublicKeyInfo());
     private static readonly string DevPub = Convert.ToBase64String(DevKey.ExportSubjectPublicKeyInfo());
 
-    private const string Device = "A1B2C3D4E5F60718";       // this "Fire TV"
+    private const string Device = "A1B2C3D4E5F60718";       // example Android device id
     private const string OtherDevice = "0123456789ABCDEF";
 
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "lineboard-alic-" + Guid.NewGuid().ToString("N"));
@@ -31,7 +31,7 @@ public class AndroidLicensingTests : IDisposable
     private readonly TimeSpan _mono = TimeSpan.FromHours(1);
 
     public AndroidLicensingTests() => Directory.CreateDirectory(_dir);
-    public void Dispose() { try { Directory.Delete(_dir, true); } catch { } }
+    public void Dispose() { try { Directory.Delete(_dir, true); } catch { /* best-effort temp cleanup */ } }
 
     private DateOnly Today => DateOnly.FromDateTime(_now);
     private string UserPath => Path.Combine(_dir, "user", "license.key");
@@ -442,7 +442,7 @@ public class AndroidLicensingTests : IDisposable
     [Fact]
     public void Issuer_RefusesARevokedMachine_AndTheRevokeListParses()
     {
-        var list = DevLicenseIssuer.ParseRevokeList(["# lost Fire TV", "", $"{Device}  stolen 2026-10-18", "not-an-id", " 0123456789abcdef"]);
+        var list = DevLicenseIssuer.ParseRevokeList(["# lost device", "", $"{Device}  stolen", "not-an-id", " 0123456789abcdef"]);
         Assert.Equal(2, list.Count);
         Assert.Contains(Device.ToLowerInvariant(), list);     // case-insensitive
         var (tok, _, why) = DevLicenseIssuer.Issue(Device, Bootstrap(), Today, DevKey, "firetv", MainPub, DevPub, list);

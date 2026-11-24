@@ -8,14 +8,13 @@ using LineBoard.Core.Security;
 namespace LineBoard.UI.ViewModels;
 
 /// <summary>
-/// BOARD PIN and ADMIN PIN on the WORKFLOW tab (2026-10-05).
+/// BOARD PIN and ADMIN PIN on the WORKFLOW tab.
 ///
 /// PIN changes are saved the moment the keypad's OK is accepted, like a password change - not
 /// on SAVE - so the rules below cannot be side-stepped by CANCEL, and RESET TO DEFAULTS (which
 /// only resets this screen's fields) never touches either PIN.
 ///
-///  BOARD PIN: anyone at the kiosk may set, change or clear it (the owner: "Pin is changeable in
-///             settings by anyone"). Turning BROWSER BOARD on with no PIN asks for one.
+///  BOARD PIN: anyone at the kiosk may set, change or clear it. Turning BROWSER BOARD on with no PIN asks for one.
 ///  ADMIN PIN: guards the LAN settings page. The first PIN is free; after that the admin card is
 ///             LOCKED until the current admin PIN is entered here (or a support code clears it).
 /// </summary>

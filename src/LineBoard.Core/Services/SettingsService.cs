@@ -37,8 +37,8 @@ public class SettingsService : ISettingsService
                 var dir = Path.GetDirectoryName(_settingsPath)!;
                 Directory.CreateDirectory(dir);
                 // Atomic write: serialize to a temp file, then replace. A power-loss/kill mid-write
-                // used to truncate settings.json → next start silently reset ALL customer config to
-                // defaults. Keep the prior good file as .bak for recovery.
+                // would otherwise truncate settings.json and the next start would silently reset ALL
+                // customer config to defaults. Keep the prior good file as .bak for recovery.
                 var tmp = _settingsPath + ".tmp";
                 File.WriteAllText(tmp, JsonSerializer.Serialize(Current, JsonOptions));
                 if (File.Exists(_settingsPath))

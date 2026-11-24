@@ -32,8 +32,7 @@ public static class EscPosParser
     /// <param name="rules">
     /// Per-site parsing RuleSet saved by the Ticket Format Tool (Settings > PRINTER, or the LAN
     /// admin page's Ticket Format page; see LineBoard.Core.Settings.RuleSet). When
-    /// null (the default — and what every existing caller before this parameter was added still
-    /// gets), parsing uses exactly the hardcoded behaviour below; a RuleSet with every field at
+    /// null (the default), parsing uses exactly the hardcoded behaviour below; a RuleSet with every field at
     /// its default reproduces that hardcoded behaviour too (see RuleSetParityTests). Metadata
     /// tags not covered by RuleSet — seat headers, REMAKE markers, cooktime/round tags, the
     /// fire-at timestamp, ticket-complete matching — are never affected by rules.
@@ -213,6 +212,15 @@ public static class EscPosParser
         @"^[\s*\-=<\[]*REMAKE[\s*\-=>\]]*$",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+    /// <summary>
+    /// Turns decoded lines into an order. A pre-scan finds the header fields (server, table) and
+    /// the footer ticket number; the main pass then walks the lines in order, grouping an item
+    /// line with the name continuations and modifier lines that follow it (modifiers are marked
+    /// by GS B tags when the stream has any, otherwise by print indent), tracking seat headers
+    /// and remake markers, and skipping header/footer/separator noise. Returns null when no order
+    /// number can be found, or when the ticket has no items and is not a ticket-complete notice.
+    /// <paramref name="mark"/>, when given, is told how each line was classified (used by Trace).
+    /// </summary>
     private static KdsOrder? ParseLines(List<string> lines, List<bool> modifierFlags,
         string ticketCompleteText = "", RuleSet? rules = null, Action<int, TicketLineKind>? mark = null)
     {
@@ -238,8 +246,7 @@ public static class EscPosParser
         // ticket counter in the footer and the server is on its own header line. An
         // "Order: N   Server: NAME" line (some templates add it) is an OPTIONAL override:
         // when present it wins for both fields; when absent nothing is lost. The parser
-        // originally required the Order: line and rejected every stock ticket (kiosk,
-        // 2026-08-25); that requirement is gone.
+        // does not require the Order: line, because stock tickets do not print one.
         const StringComparison OIC = StringComparison.OrdinalIgnoreCase;
         string? hdrServer = null, hdrTicket = null, hdrTable = null;
         int serverLineIndex = -1;   // the ONE line consumed as the header; only it is skipped below
@@ -348,12 +355,12 @@ public static class EscPosParser
             if (currentItem == null) return;
             // Cook-time / round tags carry ticket meaning (picked up by the raw-text scan below)
             // but are not part of any dish's name - a POS that prints "<cooktime 8>" on the item
-            // line, or on a bare line after the last item, used to leave it in the name and wrap
+            // line, or on a bare line after the last item, would stay in the name and wrap
             // the row ("Onion Rings <cooktime 6>"). Strip them wherever they sit.
             currentItem.Name      = StripMetaTags(string.Join(" ", itemNameParts.Select(p => p.Trim()))).Trim();
             // One modifier per line, for both GS B and indent-marked tickets — each line the
-            // POS emits is its own modifier. (We used to try to rejoin 16-char printer
-            // word-wraps for GS B tickets, but that false-merged distinct short modifiers
+            // POS emits is its own modifier. (Rejoining 16-char printer word-wraps
+            // for GS B tickets is deliberately not done: it false-merges distinct short modifiers
             // like "Med Rare" + "Add Mushrooms" onto one line.)
             currentItem.Modifiers = JoinModifiersEffective(modifierLines);
             currentItem.SeatLabel = currentSeat;
@@ -394,7 +401,7 @@ public static class EscPosParser
             // Dash-wrapped section header ("--- Whole ---"): only a rules-path with
             // KeepSectionHeaders explicitly OFF strips these; the hardcoded/default behaviour
             // always keeps them (they simply flow through as a modifier/name-continuation line
-            // below, exactly as before this parameter existed).
+            // below, the same as with no rules).
             if (!effKeepSectionHeaders)
             {
                 bool dashHeader = trimmed.StartsWith("-") && trimmed.EndsWith("-") && trimmed.Any(char.IsLetter);
@@ -410,8 +417,8 @@ public static class EscPosParser
             }
 
             // Standalone remake marker. Consumed here so it can never land in an item name,
-            // a modifier list, or the destination (it previously became an item-name part
-            // whenever it appeared after the first item).
+            // a modifier list, or the destination (otherwise it becomes an item-name part
+            // whenever it appears after the first item).
             if (RemakeLineRx.IsMatch(trimmed))
             {
                 isRemake = true;
@@ -531,8 +538,8 @@ public static class EscPosParser
         bool isComplete = !string.IsNullOrEmpty(ticketCompleteText)
             && rawText.Contains(ticketCompleteText, StringComparison.OrdinalIgnoreCase);
 
-        // A ticket that yielded NO items is not something the kitchen can cook. The case that
-        // reached the kitchen (tablet, 2026-09-15): a POS VOID reprint prints its line as
+        // A ticket that yielded NO items is not something the kitchen can cook. A real case:
+        // a POS VOID reprint prints its line as
         // "VOIDED - 1  HUEVOS RANCHEROS", which no item rule matches, so the payload produced a
         // card with a valid footer number and zero items — and because that empty card stayed
         // active, the next real ticket for the same number was dropped as a duplicate. Same class

@@ -64,7 +64,7 @@ public class ModifierSemanticsTests
 
     [Theory]
     [InlineData("Allergen: Tree Nuts")]
-    [InlineData("ALERGIA: MANI")]          // Spanish tickets (2026-10-15)
+    [InlineData("ALERGIA: MANI")]          // Spanish tickets
     [InlineData("Alérgeno: Mariscos")]
     [InlineData("NO CROSS CONTAMINATION")]   // a removal by wording, but a SAFETY line first
     [InlineData("Severe Shellfish Allergy")]

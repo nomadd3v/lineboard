@@ -12,8 +12,8 @@ using LineBoard.Core.Settings;
 namespace LineBoard.Core.Services;
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
-// Crash reports + "Send bug report" (the owner, 2026-10-05: "It should have a send bug report
-// function also" / "Crash this shit automatically send report on next launch").
+// Crash reports + "Send bug report": a crash is captured to a local outbox and sent
+// automatically on the next launch; the Settings screen can also send one on demand.
 //
 //   crash  ─► BugReports.CaptureCrash  (static, synchronous, no DI: works before BuildServices)
 //          ─► %APPDATA%/LineBoard/reports/<ticks>-<id>.json      (the OUTBOX)
@@ -533,7 +533,7 @@ public sealed class BugReportService : IDisposable
 
     public void Dispose()
     {
-        try { _cts?.Cancel(); } catch { }
+        try { _cts?.Cancel(); } catch { } // already disposed; nothing to cancel
         _http.Dispose();
     }
 }

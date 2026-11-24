@@ -8,7 +8,7 @@ using LineBoard.Core.ViewModels;
 namespace LineBoard.Tests;
 
 /// <summary>
-/// LEVER B (Fire TV, 2026-10-17): with RenderBudget.DeferTeardown a card that leaves the board is
+/// LEVER B (low-power Android TV devices): with RenderBudget.DeferTeardown a card that leaves the board is
 /// retired in place (hidden), the live slots reconcile around it, a returning key revives it, and
 /// PurgeRetired removes one per idle pass. Off (the default) removes at once, as before.
 /// </summary>

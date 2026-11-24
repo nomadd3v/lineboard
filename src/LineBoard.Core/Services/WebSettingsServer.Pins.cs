@@ -5,7 +5,7 @@ using LineBoard.Core.Security;
 namespace LineBoard.Core.Services;
 
 /// <summary>
-/// PIN gates for the two LAN surfaces (2026-10-05). Kept in its own file so the page and route
+/// PIN gates for the two LAN surfaces. Kept in its own file so the page and route
 /// code in WebSettingsServer.cs stays mergeable.
 ///
 ///  BOARD PIN  guards /board: the app shell (index.html) shows a keypad instead until the PIN is

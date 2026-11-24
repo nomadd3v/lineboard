@@ -20,8 +20,8 @@ public class KdsOrder
 
     /// <summary>
     /// The ticket carried a standalone remake marker ("*** REMAKE ***", "REMAKE", "<REMAKE>").
-    /// Previously only the order number / server / destination / item / modifier TEXT was
-    /// scanned, so a remake announced on its own line drove no visual state at all.
+    /// Detected from its own line, separately from the order number / server / destination / item /
+    /// modifier text, so a remake announced on a line by itself still drives visual state.
     /// </summary>
     public bool IsRemake { get; set; } = false;
 

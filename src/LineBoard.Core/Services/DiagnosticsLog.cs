@@ -4,18 +4,18 @@ using System.Text;
 namespace LineBoard.Core.Services;
 
 /// <summary>
-/// Process-wide diagnostics log for a field beta: app lifecycle + crashes land here so a
+/// Process-wide diagnostics log for field deployments: app lifecycle + crashes land here so a
 /// problem on a remote kiosk can be diagnosed after the fact. Best-effort and never throws —
 /// logging must never be the thing that takes down the display.
 ///
 /// Written to <c>%APPDATA%/LineBoard/kds.log</c>, dated, and size-capped (keeps the most recent
-/// ~<see cref="MaxBytes"/>) so it can't grow without bound over a multi-week beta.
+/// ~<see cref="MaxBytes"/>) so it can't grow without bound over weeks of uptime.
 ///
 /// Writes are QUEUED and drained by one background thread. Callers never touch the disk: the UI
 /// thread, the printer listener and the DB poll loop all logged synchronously under one lock
 /// before, and <see cref="Trim"/> rewrites the whole file - so on a busy or paged-out disk a log
 /// line could block the display for hundreds of milliseconds. The starvation warning was itself
-/// making the starvation worse (live evidence, kiosk 2026-08-27). If the queue backs up, the
+/// making the starvation worse. If the queue backs up, the
 /// OLDEST entries are dropped: a kitchen display must shed logging, never stall for it.
 /// </summary>
 public static class DiagnosticsLog
@@ -82,7 +82,7 @@ public static class DiagnosticsLog
             var line = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] [{level}] [{tag}] {message}{Environment.NewLine}";
 
             if (OperatingSystem.IsBrowser()) { Console.Write(line); return; }
-            // Android: also mirror to logcat (tag DOTNET). An unrooted Fire TV runs a release build
+            // Android: also mirror to logcat (tag DOTNET). An unrooted device runs a release build
             // that `run-as` cannot open, so logcat is the only way to read the KDS log there.
             if (OperatingSystem.IsAndroid()) Console.Write(line);
 

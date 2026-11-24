@@ -31,18 +31,18 @@ internal static class Program
     private static readonly (string Name, int Width, int Height)[] Sizes =
     [
         ("tablet-1280x800",  1280, 800),
-        // The kitchen tablet is PORTRAIT 800x1280 - the panel the demo actually runs on.
+        // Portrait tablet, 800x1280.
         ("tablet-portrait",  800, 1280),
         ("hd-1920x1080", 1920, 1080),
         // kiosk class (1024x768 touch panel).
         ("kiosk-1024x768", 1024, 768),
-        // Desktop monitor: Settings shows as a PANEL over the dimmed board (2026-10-05).
+        // Desktop monitor: Settings shows as a PANEL over the dimmed board.
         ("desk-2560x1440", 2560, 1440),
-        // Phone (large phone: 1080x2410 px at 420 dpi = 411x918 dp), portrait and landscape (2026-10-17).
+        // Phone (large phone: 1080x2410 px at 420 dpi = 411x918 dp), portrait and landscape.
         ("phone-portrait",  411, 918),
         ("phone-landscape", 918, 411),
-        // Fire TV Stick (1920x1080 at 2x = 960x540 logical) - the Android licensing card has to
-        // show the machine ID there without scrolling (2026-10-18).
+        // Android TV stick (1920x1080 at 2x = 960x540 logical) - the Android licensing card has to
+        // show the machine ID there without scrolling.
         ("firetv-960x540", 960, 540),
     ];
 
@@ -353,7 +353,7 @@ internal static class Program
                 var dirty = vm.Settings!.UnsavedChangeNames();
                 Console.WriteLine($"settings-clean: {sizeName} untouchedDirty={dirty.Count > 0} {string.Join(",", dirty)}");
 
-                // RESET TO DEFAULTS confirm strip (the owner, 2026-10-02): capture it armed, then
+                // RESET TO DEFAULTS confirm strip: capture it armed, then
                 // disarm - the shot must not actually reset the harness's settings.
                 vm.Settings!.SelectSectionCommand.Execute("WORKFLOW");
                 vm.Settings!.AskResetCommand.Execute(null);
@@ -387,7 +387,7 @@ internal static class Program
                 Console.WriteLine($"settings-clean: {sizeName} escClosesWhenClean={!vm.IsSettingsOpen}");
                 if (vm.IsSettingsOpen) vm.CancelSettingsCommand.Execute(null);
 
-                // PINs (2026-10-05): the board-PIN keypad, the admin card LOCKED, and the 32-key
+                // PINs: the board-PIN keypad, the admin card LOCKED, and the 32-key
                 // support-code pad must fit every size, and typing on a pad is not an "edit".
                 void Snap(string name)
                 {
@@ -425,7 +425,7 @@ internal static class Program
                 vm.CancelSettingsCommand.Execute(null);
                 (settings.Current.AdminPinHash, settings.Current.AdminPinRequired) = savedAdmin;
 
-                // Ticket Format Tool, built in (2026-10-05): over Settings, from PRINTER. The
+                // Ticket Format Tool, built in: over Settings, from PRINTER. The
                 // first capture is selected; strip one line so the rules column shows a pattern
                 // and the footer shows the unsaved state. Nothing is saved.
                 vm.OpenSettingsCommand.Execute(null);
@@ -449,7 +449,7 @@ internal static class Program
                 Console.WriteLine($"ticket-tool: {sizeName} closed={!vm.Settings!.IsTicketToolOpen} rulesSaved={App.Services.GetRequiredService<IRulesService>().Current is not null}");
                 vm.CancelSettingsCommand.Execute(null);
 
-                // ALLOW MINIMIZE (2026-10-06): the last row on DISPLAY, below the fold at kiosk
+                // ALLOW MINIMIZE: the last row on DISPLAY, below the fold at kiosk
                 // sizes - scroll the body to the end so the switch is in the capture.
                 vm.OpenSettingsCommand.Execute(null);
                 vm.Settings!.SelectSectionCommand.Execute("DISPLAY");
@@ -488,7 +488,7 @@ internal static class Program
             Directory.CreateDirectory(webDir);
             var rulesSvc = App.Services.GetRequiredService<IRulesService>();
             var web = new WebSettingsServer(settings, rules: rulesSvc) { CaptureDir = shotCaptures };
-            var pick = TicketCaptures.List(shotCaptures).FirstOrDefault()?.Name;   // newest: the real tablet ticket when seeded
+            var pick = TicketCaptures.List(shotCaptures).FirstOrDefault()?.Name;   // newest: the seeded stock-POS fixture, when present
             File.WriteAllText(Path.Combine(webDir, "ticket-format.html"), web.RenderTicketFormatPage(pick, null, [], null));
             var trial = TicketRules.Clone(rulesSvc.Current);
             trial.CustomStripPatterns = ["Dine In"];
@@ -593,7 +593,7 @@ internal static class Program
         var i = 0;
         foreach (var scenario in TestTickets.All)
             File.WriteAllBytes(Path.Combine(captures, $"ticket_20261005_1200{i++:00}_000.bin"), scenario.Data);
-        // A real stock-POS ticket (tablet, test fixture) as the newest capture, when run from the repo root.
+        // A real stock-POS ticket (test fixture) as the newest capture, when run from the repo root.
         var spanish = Path.Combine("tests", "LineBoard.Tests", "Fixtures", "indent_spanish_ticket.bin");
         if (File.Exists(spanish)) File.Copy(spanish, Path.Combine(captures, "ticket_20261005_130000_000.bin"));
         return captures;

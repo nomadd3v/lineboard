@@ -1,7 +1,7 @@
 namespace LineBoard.Core.Layout;
 
 // ════════════════════════════════════════════════════════════════════════════════════════════
-// LONG TICKETS CARRY OVER (the owner, 2026-10-05).
+// LONG TICKETS CARRY OVER.
 //
 // A ticket whose items do not fit the card height is split into continuation cards in
 // consecutive board slots instead of scrolling inside its card. This file is the whole
@@ -46,8 +46,8 @@ public sealed class TicketMeasure
 
     /// <summary>
     /// The same span on a CONTINUATION part. Skins that drop the band on parts 2..n (a slim
-    /// "continued" strip instead - the owner, 2026-10-17: a repeated header "makes it look like 2
-    /// different tickets") measure less here; NaN = same as <see cref="HeadChrome"/>.
+    /// "continued" strip instead, so the parts do not read as separate
+    /// tickets) measure less here; NaN = same as <see cref="HeadChrome"/>.
     /// </summary>
     public double ContHeadChrome { get; init; } = double.NaN;
 

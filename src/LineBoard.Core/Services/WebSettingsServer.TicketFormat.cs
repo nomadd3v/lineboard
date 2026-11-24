@@ -6,8 +6,7 @@ using LineBoard.Core.Settings;
 namespace LineBoard.Core.Services;
 
 /// <summary>
-/// The Ticket Format page on the LAN admin panel (2026-10-05, the owner: "i want the ticket tool built
-/// into the kds and accessible from admin panel"). Same job as the in-app tool in Settings >
+/// The Ticket Format page on the LAN admin panel. Same job as the in-app tool in Settings >
 /// PRINTER: pick a captured ticket, see the raw decoded lines beside what the board makes of
 /// them, tune the parse rules, PREVIEW, then save. Saving goes through IRulesService.Save, so the
 /// listener uses the new rules from the next ticket with no restart.

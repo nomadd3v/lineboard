@@ -52,9 +52,9 @@
     <Warning Condition="'$(_BrowserBoardExit)' != '0'"
              Text="Browser board NOT bundled (LineBoard.Browser publish failed - is the wasm-tools workload installed?). The KDS is fine; /board/ will report not installed." />
     <!-- Globbed INSIDE the target, after the Exec: a glob at evaluation time would run before
-         the files exist and copy nothing. Only the .gz precompressed copies ship (the owner,
-         2026-10-05): every LAN tablet is a plain-HTTP origin, which never offers br, so the .br
-         copies were megabytes of deploy weight that only a localhost tunnel could use. -->
+         the files exist and copy nothing. Only the .gz precompressed copies ship:
+         every LAN client is a plain-HTTP origin, which never offers br, so the .br
+         copies would be megabytes of deploy weight that only a localhost tunnel could use. -->
     <ItemGroup Condition="'$(_BrowserBoardExit)' == '0'">
       <_BrowserBoardFile Include="$(BrowserBoardOut)\**\*" Exclude="$(BrowserBoardOut)\**\*.br" />
     </ItemGroup>

@@ -12,7 +12,7 @@ using LineBoard.UI.ViewModels;
 namespace LineBoard.Tests;
 
 /// <summary>
-/// The Ticket Format Tool built into the KDS (2026-10-05): the shared Core pieces (parser trace,
+/// The Ticket Format Tool built into the KDS: the shared Core pieces (parser trace,
 /// capture listing, rule form + save, live apply), the LAN /tickets page (escaping, admin PIN,
 /// preview-never-saves, cross-origin refusal) and the in-app view-model.
 /// </summary>
@@ -20,7 +20,7 @@ public class TicketFormatTests : IDisposable
 {
     private readonly string _dir = Directory.CreateTempSubdirectory("lineboard-ticketfmt-").FullName;
 
-    public void Dispose() { try { Directory.Delete(_dir, true); } catch { } }
+    public void Dispose() { try { Directory.Delete(_dir, true); } catch { /* best-effort temp cleanup */ } }
 
     private sealed class Settings : ISettingsService
     {
@@ -86,7 +86,7 @@ public class TicketFormatTests : IDisposable
     [Fact]
     public void Trace_LabelsAStockIndentTicketLineByLine()
     {
-        // The old exe's own parser needed an "Order:" line and said "no order parsed" here.
+        // A stock indent ticket has no "Order:" line; the trace must still label every line.
         var trace = EscPosParser.Trace(Indent(42));
         TicketLineKind KindOf(string text) => trace.Lines.First(l => l.Raw.Contains(text)).Kind;
 

@@ -13,7 +13,7 @@ file sealed class StubSettings : ISettingsService
     public void Reload() { }
 }
 
-// ITEM-BY-ITEM BUMP (the owner, 2026-10-18): Bump Item strikes lines top-down; the last open line
+// ITEM-BY-ITEM BUMP: Bump Item strikes lines top-down; the last open line
 // completes the ticket with no confirm step, and Recall brings it back with that line open.
 public class ItemByItemBumpTests
 {

@@ -4,7 +4,7 @@ using LineBoard.Core.Settings;
 
 namespace LineBoard.UI.ViewModels;
 
-// Crash reports + SEND BUG REPORT (2026-10-05). Kept in its own file so it stays out of the
+// Crash reports + SEND BUG REPORT. Kept in its own file so it stays out of the
 // way of the rest of the settings screen.
 public partial class SettingsViewModel
 {

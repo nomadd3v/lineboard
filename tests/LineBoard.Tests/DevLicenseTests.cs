@@ -4,7 +4,7 @@ using LineBoard.Core.Licensing;
 namespace LineBoard.Tests;
 
 /// <summary>
-/// Dev licences (the owner, 2026-10-06): inert off the dev tailnet, short-lived and renewed from the
+/// Dev licences: inert off the dev tailnet, short-lived and renewed from the
 /// server, signed by a dev-only key that can never mint a customer licence.
 /// </summary>
 public class DevLicenseTests

@@ -6,8 +6,7 @@ using LineBoard.Core.Settings;
 
 namespace LineBoard.Core.Services;
 
-// Ticket Format Tool, shared core (2026-10-05, the owner: "i want the ticket tool built into the kds
-// and accessible from admin panel"). The in-app tool (Settings > PRINTER) and the LAN admin page
+// Ticket Format Tool, shared core. The in-app tool (Settings > PRINTER) and the LAN admin page
 // (/tickets) both sit on these helpers, so they list the same captures, trace a ticket through
 // the same parser and save rules the same way.
 

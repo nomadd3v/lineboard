@@ -7,6 +7,14 @@ namespace LineBoard.Core.Services;
 /// <summary>
 /// Listens on a TCP port for raw ESC/POS kitchen tickets from the POS printer spooler,
 /// parses each ticket via EscPosParser, and adds the resulting order to IOrderService.
+///
+/// One TCP connection carries one ticket: the bytes are read until the sender closes the socket
+/// (bounded by a size cap and a wall-clock deadline), saved raw to the capture folder, parsed,
+/// and then either bumps the matching order (ticket-complete notice), is dropped as a reprint
+/// (same number AND same lines within <see cref="KdsSettings.DuplicateWindowSeconds"/>), or is
+/// added as a new order. Connections are handled off the accept loop on a bounded number of slots
+/// so one slow sender cannot delay the others. Listener state (listening, last ticket time,
+/// dropped count, last error) is exposed so the board can show a fault banner.
 /// </summary>
 public class PrinterListenerService : IPrinterListenerService
 {
@@ -74,9 +82,9 @@ public class PrinterListenerService : IPrinterListenerService
     {
         _cts?.Cancel();
         // Wait for the accept loop to unwind and release the socket before rebinding. A ticket
-        // being read can hold the old loop for up to MaxReadMillis, so a flat 2s wait used to
-        // expire while the port was STILL bound - Start() then failed with "address in use" and
-        // the kiosk quietly stopped receiving tickets for the rest of the shift.
+        // being read can hold the old loop for up to MaxReadMillis, so a flat 2s wait could
+        // expire while the port was STILL bound - Start() would then fail with "address in use" and
+        // the KDS would quietly stop receiving tickets for the rest of the shift.
         try { _listenerTask?.Wait(TimeSpan.FromSeconds(12)); } catch { /* cancellation surfaces here */ }
         _listenerTask = null;
         Start();
@@ -106,8 +114,8 @@ public class PrinterListenerService : IPrinterListenerService
         var s = _settings.Current;
 
         // Constructed INSIDE the try: a hand-edited or corrupted settings.json (unparseable
-        // address, port out of range) used to throw here, before any logging - the kiosk simply
-        // never received a ticket again with IsListening=false, LastError=null and not one line
+        // address, port out of range) would throw here, before any logging - the KDS would simply
+        // never receive a ticket again, with IsListening=false, LastError=null and not one line
         // in listener.log. Silent death is the one failure a kitchen display must never have.
         IPAddress address;
         TcpListener listener;
@@ -157,7 +165,7 @@ public class PrinterListenerService : IPrinterListenerService
                 }
 
                 // Off the accept loop: HandleClient can block up to MaxReadMillis on a slow or
-                // half-dead spooler connection, which used to stall EVERY other station's ticket
+                // half-dead spooler connection, which would stall EVERY other station's ticket
                 // behind it. Bounded so a flood of connections cannot exhaust the thread pool.
                 if (!_clientSlots.Wait(0))
                 {
@@ -223,8 +231,8 @@ public class PrinterListenerService : IPrinterListenerService
                 // genuine ticket #1 - the ticket simply never appears, the worst failure a KDS
                 // has. Same number + same lines is a reprint; same number + different lines is a
                 // new ticket and must land on the board.
-                // ...and only within a WINDOW. A constant footer ("Ticket: 0" on every tablet
-                // ticket) leaves content as the sole identity, so an unbounded rule silently ate
+                // ...and only within a WINDOW. A constant footer ("Ticket: 0" on every ticket
+                // from some sources) leaves content as the sole identity, so an unbounded rule silently ate
                 // a genuine second order of the same items at the same table. A reprint or
                 // spooler retry lands seconds later; a real re-order is minutes later. Trade-off
                 // is deliberate — a late reprint now makes a second card (duplicate work) rather
@@ -289,13 +297,14 @@ public class PrinterListenerService : IPrinterListenerService
         {
             File.AppendAllText(LogPath,
                 $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {msg}{Environment.NewLine}");
-            WebSettingsServer.CapLog(LogPath);   // keep it from growing unbounded over the beta
+            WebSettingsServer.CapLog(LogPath);   // keep it from growing unbounded
         }
         catch { /* never crash on logging */ }
     }
 
     // Dump each received ticket's raw bytes so the exact POS format can be inspected
-    // (e.g. ticket_20260626_141530_123.bin). Keep only the most recent 200 captures.
+    // (ticket_<yyyyMMdd>_<HHmmss>_<ms>.bin). Keep only the most recent 200 captures. The
+    // names sort chronologically, so everything past the newest 200 by name is deleted.
     private static void SaveCapture(byte[] data)
     {
         try
@@ -306,7 +315,7 @@ public class PrinterListenerService : IPrinterListenerService
 
             var old = new DirectoryInfo(CaptureDir).GetFiles("ticket_*.bin")
                 .OrderByDescending(f => f.Name).Skip(200);
-            foreach (var f in old) { try { f.Delete(); } catch { } }
+            foreach (var f in old) { try { f.Delete(); } catch { } } // a file in use is retried on the next capture
         }
         catch { /* never crash on capture */ }
     }

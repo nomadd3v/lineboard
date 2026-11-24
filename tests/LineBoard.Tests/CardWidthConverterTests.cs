@@ -5,9 +5,8 @@ namespace LineBoard.Tests;
 
 /// <summary>
 /// Ticket width is what decides how many tickets a cook can see. Clean Square's density pass
-/// (the owner, 2026-10-02: "Tighten it up") made that skin size its own columns from the text size
-/// instead of the COLUMNS setting, and "apply this same rules to each" (2026-10-04) carries the
-/// same rule skin by skin (CardWidthConverter.TextSizedEm). Every text-sized skin is swept here;
+/// sizes its columns from the text size instead of the COLUMNS setting, and the same rule applies
+/// skin by skin (CardWidthConverter.TextSizedEm). Every text-sized skin is swept here;
 /// a skin not yet migrated keeps COLUMNS as its ceiling. Pin both.
 /// </summary>
 public class CardWidthConverterTests
@@ -136,7 +135,7 @@ public class CardWidthConverterTests
         Assert.Equal(3, CardWidthConverter.TextSizedColumns(760, 23, true, "TouchWorkflow"));
     }
 
-    // Density pass (the owner, 2026-10-04 "apply this same rules to each"): every shipping skin sizes
+    // Density pass: every shipping skin sizes
     // its columns from TEXT SIZE. COLUMNS is now only a ceiling for an unrecognised preset.
     [Theory]
     [InlineData("CleanSquare")]

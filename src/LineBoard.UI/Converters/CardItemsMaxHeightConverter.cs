@@ -10,11 +10,11 @@ namespace LineBoard.UI.Converters;
 /// The column-fill layout pins the queue pane to the board height and disables vertical
 /// scrolling (scrolling sideways is the whole point). A card taller than that had its tail
 /// silently cut off with no way to reach it - on Charcoal a ten-item ticket showed six
-/// (tablet, 2026-09-23). Binding the item list's MaxHeight to this keeps short cards sized to
+/// on a tablet. Binding the item list's MaxHeight to this keeps short cards sized to
 /// their own content - which is what makes column packing work at all - while a long card
 /// stops growing at the board edge and scrolls internally.
 ///
-/// LONG TICKETS: CARRY OVER (2026-10-05, the default) removes the cap: the board splits a long
+/// LONG TICKETS: CARRY OVER (the default) removes the cap: the board splits a long
 /// ticket into continuation cards that each fit, so a cap could only ever cut in early (the
 /// fixed chrome allowance is an estimate) and leave a residual scroll inside a card.
 ///

@@ -131,8 +131,7 @@ public partial class SettingsViewModel : ObservableObject
     public bool IsHighContrastTheme => ThemePreset == "HighContrast";
 
     /// <summary>
-    /// Only Clean Square and Charcoal are offered (the owner, 2026-10-15: "hide the themes except
-    /// for charcoal and clean square"). A box already saved on a retired skin keeps it and keeps
+    /// Only Clean Square and Charcoal are offered. A box already saved on a retired skin keeps it and keeps
     /// its tile, so it can still be seen as selected and picked again; nobody else sees it.
     /// </summary>
     [ObservableProperty] private string _loadedThemePreset = "";
@@ -190,7 +189,7 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private bool _requireAllItemsToBump;
     [ObservableProperty] private bool _itemByItemBump;
     [ObservableProperty] private bool _arrivalSoundEnabled;
-    // Attention prods (the owner's spike): one-shot cues, never a strobe.
+    // Attention prods: one-shot cues, never a strobe.
     [ObservableProperty] private bool _timerPopEnabled = true;
     [ObservableProperty] private int _timerPopSeconds = TicketProds.DefaultTimerPopSeconds;
     [ObservableProperty] private bool _ageFlashEnabled = true;
@@ -205,11 +204,10 @@ public partial class SettingsViewModel : ObservableObject
         $"Shows and works this board in any browser on the network, at port {_settings.Current.WebSettingsPort} /board/. A browser can bump tickets, so keep the BOARD PIN on.";
 
     // ── Section navigation ───────────────────────────────────────────────────
-    // Five sections, each a whole screen. The 2026-10-02 design pass merged TIMING and STATION
-    // away: TIMING was one card on an otherwise empty screen and STATION was a single two-way
-    // choice. Timers now sit with the board layout (BOARD) and the station role with the other
-    // "how staff work a ticket" switches (WORKFLOW). The old names still resolve so a stale
-    // caller lands on the right screen instead of the DISPLAY fallback.
+    // Five sections, each a whole screen. Timers sit with the board layout (BOARD) and the station
+    // role with the other "how staff work a ticket" switches (WORKFLOW). The retired TIMING and
+    // STATION names still resolve (LegacySections) so a stale caller lands on the right screen
+    // instead of the DISPLAY fallback.
     [ObservableProperty] private string _section = "DISPLAY";
 
     public bool IsDisplaySection  => Section == "DISPLAY";
@@ -231,7 +229,7 @@ public partial class SettingsViewModel : ObservableObject
     public static readonly string[] KnownSections =
         ["DISPLAY", "BOARD", "WORKFLOW", "INPUT", "PRINTER"];
 
-    /// <summary>Pre-2026-10-02 section names, mapped to where their content lives now.</summary>
+    /// <summary>Legacy section names, mapped to where their content lives now.</summary>
     private static readonly Dictionary<string, string> LegacySections = new(StringComparer.Ordinal)
     {
         ["TIMING"]  = "BOARD",
@@ -341,7 +339,7 @@ public partial class SettingsViewModel : ObservableObject
         ScreenColor         = ParseColor(s.ScreenBackgroundColor, "#1E1E1E");
         ThemePreset         = s.ThemePreset;
         LoadedThemePreset   = s.ThemePreset;
-        // the owner, 2026-10-02: open the colour pickers when this site has overridden the skin's
+        // Open the colour pickers when this site has overridden the skin's
         // colours, so an override is never invisible. Factory values count as "not overridden".
         ShowColourTuning    = IsCustomPalette(s.ThemePreset, s.ItemColor, s.ModifierColor, s.CardNormalColor, s.ScreenBackgroundColor);
         TouchMode           = s.TouchMode;
@@ -452,8 +450,7 @@ public partial class SettingsViewModel : ObservableObject
     }
 
     // ── Reset to defaults: two taps, both on screen ───────────────────────────
-    // the owner (2026-10-02) asked for a RESET TO DEFAULTS button that cannot be hit by accident
-    // and confirms by touch. The first tap only arms it (ConfirmingReset swaps the footer's
+    // RESET TO DEFAULTS cannot be hit by accident and confirms by touch. The first tap only arms it (ConfirmingReset swaps the footer's
     // left side for a confirm strip); the second tap, on a different button, does the reset.
     // Any section change or CANCEL/SAVE path leaves the armed state behind, and the reset
     // itself touches this view-model only - SAVE is still what persists it.
@@ -461,8 +458,8 @@ public partial class SettingsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ShowNormalFooter))]
     private bool _confirmingReset;
 
-    // ── Unsaved changes (panel mode, 2026-10-05) ─────────────────────────────
-    // the owner: "do they have to take the whole screen? hard for mouse users". On a wide screen
+    // ── Unsaved changes (panel mode) ─────────────────────────────
+    // Full-screen settings are awkward for mouse users. On a wide screen
     // Settings is a panel over the dimmed board with an X and Esc to close. Neither of those
     // may silently throw edits away: with unsaved changes they ask first (this strip), and
     // clicking the dimmed backdrop does nothing at all. CANCEL stays an explicit discard.
@@ -549,7 +546,7 @@ public partial class SettingsViewModel : ObservableObject
 
     private static Color ParseColor(string hex, string fallback)
     {
-        try { return Color.Parse(hex); } catch { return Color.Parse(fallback); }
+        try { return Color.Parse(hex); } catch { return Color.Parse(fallback); } // unparseable hex: use the fallback colour
     }
 
     private static string ToHex(Color c) => $"#{c.R:X2}{c.G:X2}{c.B:X2}";
@@ -589,11 +586,9 @@ public partial class SettingsViewModel : ObservableObject
             "ModernMonochrome"=> ("#F4F6F8", "#B8BEC5", "#050607", "#020304"),
             "TouchWorkflow"   => ("#111111", "#6038A0", "#F8F4EA", "#071321"),
             // The reference board is black-on-white with red modifiers, on a light grey screen.
-            // It used to fall through to the hybrid purple pair, which is not this skin.
-            // Polish pass (2026-10-15): modifier #CC0000 -> #A30000 (5.9 -> 8.2:1 on white).
+            // Modifier #A30000 is 8.2:1 on white.
             "Charcoal"      => ("#101010", "#A30000", "#FFFFFF", "#D9D9D9"),
-            // Clean Square used to share the "_" row below with Hybrid Expo; its own row now, identical
-            // but for a deeper purple (#6038A0 -> #4B2A8C, 8.2 -> 10.5:1 on white).
+            // Clean Square has its own row, identical to the "_" row below but with a deeper purple (#4B2A8C, 10.5:1 on white).
             "CleanSquare"     => ("#101820", "#4B2A8C", "#F7F2E8", "#071321"),
             "HighContrast"    => ("#000000", "#8B0000", "#FFFFFF", "#000000"),
             // Fleet: near-black item text, deep corporate blue modifiers, white card, charcoal board.
@@ -606,16 +601,15 @@ public partial class SettingsViewModel : ObservableObject
     /// never-touched settings file carries - i.e. someone deliberately changed them.
     /// </summary>
     /// <summary>
-    /// The modifier colour each polished skin shipped with before 2026-10-15. A box that saved it is
-    /// NOT customised - it just predates the change - so it renders the new default (read-time
-    /// upgrade, see <see cref="UpgradeModifierDefault"/>; the settings file is never rewritten, so
-    /// reverting the polish commit reverts the colour too).
+    /// The previous factory modifier colour of each skin. A box that saved it is NOT customised
+    /// - it just predates the current default - so it renders the current default (read-time
+    /// upgrade, see <see cref="UpgradeModifierDefault"/>; the settings file is never rewritten).
     /// </summary>
     private static string? RetiredModifierDefault(string? preset) => preset switch
     {
         "CleanSquare" => "#6038A0",
         "Charcoal"  => "#CC0000",
-        // Fleet became the default skin (2026-10-18) while the factory modifier stayed red: a fresh
+        // Fleet is the default skin while the factory modifier is red: a fresh
         // box or a kds-install.ps1 settings.json carries #CC0000, which on Fleet means "not chosen".
         "Fleet"       => "#CC0000",
         "HighContrast" => "#CC0000",

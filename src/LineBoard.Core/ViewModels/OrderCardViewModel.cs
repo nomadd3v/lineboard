@@ -127,9 +127,9 @@ public class OrderCardViewModel : INotifyPropertyChanged
     /// rebuilding the whole collection, so the UI doesn't re-layout/re-render every card each
     /// second (which pegged the GPU-less kiosk).
     /// </summary>
-    // LEVER A (2026-10-17, Fire TV): the clock tick used to raise five notifications per card per
+    // Tick cost: the clock tick would otherwise raise five notifications per card per
     // second; four of them (band + status) only ever change at the 5 / 10 minute marks, yet every
-    // tick re-ran their bindings and the style selectors behind them on every card. Now the tick
+    // tick re-ran their bindings and the style selectors behind them on every card. So the tick
     // raises ElapsedDisplay alone unless the band actually moved. Cached here, not derived, so a
     // card built mid-band still notifies correctly on its first real change.
     private bool _tickWarning, _tickOverdue;
@@ -524,7 +524,7 @@ public class OrderCardViewModel : INotifyPropertyChanged
     private string _builtShape = "";
     private string ItemShape() => string.Join(",", _order.Items.Select(i => i.ModifierList.Length));
 
-    // ── Long tickets carry over (2026-10-05) ────────────────────────────────────────────────
+    // ── Long tickets carry over ────────────────────────────────────────────────
     // A ticket too tall for the card is rendered as PARTS in consecutive board slots. Every part
     // is a card VM over the SAME KdsOrder, so bump / taps / recall / selection / timer pop / age
     // flash / urgency all read the one ticket; only the lines shown differ. Only the last part
@@ -551,14 +551,14 @@ public class OrderCardViewModel : INotifyPropertyChanged
     /// (~250px) text-sized card beside the elapsed clock without wrapping the band.
     /// </summary>
     public bool ShowOrderNumber => !IsContinuationPart;
-    // Clean Square / Charcoal band title (polish pass 2026-10-15): a ticket with no destination
-    // showed an empty band; it now says ORDER #606, and the small "#606" beside the clock hides.
+    // Clean Square / Charcoal band title: a ticket with no destination shows ORDER #606 in the
+    // band (instead of an empty one), and the small "#606" beside the clock is hidden.
     public string HeaderTitleDisplay => string.IsNullOrWhiteSpace(Destination) ? $"ORDER #{OrderNumber}" : DestinationDisplay;
     public bool ShowMetaOrderNumber => ShowOrderNumber && !string.IsNullOrWhiteSpace(Destination);
     public string FirstPartSuffix => IsSplit && !IsContinuationPart ? $"  1/{_partCount}" : "";
     public string ContinuedTagDisplay => IsContinuationPart ? $"CONT'D {_partIndex + 1}/{_partCount}" : "";
     /// <summary>The slim continuation strip's caption ("↳ 2/4"): parts 2..n of a split ticket drop
-    /// the band so they are not read as separate tickets (the owner, 2026-10-17).</summary>
+    /// the band so they are not read as separate tickets.</summary>
     public string ContinuedMarkDisplay => IsContinuationPart ? $"\u21B3 {_partIndex + 1}/{_partCount}" : "";
     /// <summary>Reconcile key: one card per (order, part); a spacer has its own.</summary>
     public string CardKey => IsSpacer ? _spacerKey! : $"{_order.Id:N}#{_partIndex}";

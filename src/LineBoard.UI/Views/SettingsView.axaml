@@ -7,8 +7,7 @@
              HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
 
   <!--
-    FULL-SCREEN, SECTIONED, TOUCH-FIRST SETTINGS  (design pass 2026-10-02,
-    docs/design-pass-2026-10-02/README.md).
+    FULL-SCREEN, SECTIONED, TOUCH-FIRST SETTINGS.
 
     Five sections - DISPLAY, BOARD, WORKFLOW, INPUT, PRINTER - each sized to fit one
     1280x800 screen without scrolling (INPUT's eleven key rows and PRINTER's diagnostics are
@@ -89,7 +88,7 @@
     </Style>
 
     <!-- ── Stepper: [ - ][ value ][ + ] as one segmented control ───────────── -->
-    <!-- Chrome polish (2026-10-17): the sign buttons used to be solid accent fills, so a tab showed
+    <!-- Chrome: the sign buttons are not solid accent fills, which would show
          a dozen saturated blocks before the eye found a value. Quiet by default, accent while
          pressed; the readout is the focal point. Same control, same geometry. -->
     <Style Selector="RepeatButton.step">
@@ -381,7 +380,7 @@
     <Style Selector=":is(UserControl).panel ToggleButton.switch:pointerover /template/ Border#PART_Row">
       <Setter Property="BorderBrush" Value="{DynamicResource SettingsAccentBorder}"/>
     </Style>
-    <!-- PHONE (2026-10-17): under 600 px wide the drawer is one card per row; tabs, tiles and the
+    <!-- PHONE: under 600 px wide the drawer is one card per row; tabs, tiles and the
          footer shrink their type and drop the fixed minimum widths that summed past a phone's width. -->
     <Style Selector="Button.footer.w200"><Setter Property="MinWidth" Value="200"/></Style>
     <Style Selector="Button.footer.w180"><Setter Property="MinWidth" Value="180"/></Style>
@@ -514,12 +513,12 @@
             <ToggleButton Classes="switch" IsChecked="{Binding ShowColourTuning}"
                           Content="CUSTOM TICKET COLOURS"
                           Tag="Override the skin's item, modifier, card and screen colours. Re-pick the skin to go back."/>
-            <!-- ALLOW MINIMIZE (the owner, 2026-10-06). Windows desktop only: Android and the browser
+            <!-- ALLOW MINIMIZE. Windows desktop only: Android and the browser
                  board have no window to minimize, so the row hides there. -->
             <ToggleButton Classes="switch" IsVisible="{Binding ShowAllowMinimize}" IsChecked="{Binding AllowMinimize}"
                           Content="ALLOW MINIMIZE"
                           Tag="Board stays full screen but not always on top: Alt-Tab and the Windows key work, and a MINIMIZE button shows next to SETTINGS. Off = locked kiosk."/>
-            <!-- BOTTOM BUTTONS (the owner, 2026-10-16): swap the skin's top rail for big touch tiles along the bottom. -->
+            <!-- BOTTOM BUTTONS: swap the skin's top rail for big touch tiles along the bottom. -->
             <ToggleButton Classes="switch" IsChecked="{Binding BottomRailButtons}"
                           Content="BOTTOM BUTTONS"
                           Tag="Hide the top rail and put big touch buttons (BUMP, HOLD, RECALL, DELETED, SETTINGS) along the bottom instead. More rows of tickets, bigger targets."/>
@@ -598,7 +597,7 @@
                             Content="ALL-DAY BAR" Tag="Item totals across every open ticket."/>
             </UniformGrid>
 
-            <!-- One-shot prods from the owner's spike: a cue that plays once at a moment, then stays
+            <!-- One-shot prods: a cue that plays once at a moment, then stays
                  still. Not a strobe - the board must never nag. -->
             <TextBlock Text="ATTENTION" Classes="card-title" Margin="6,14,6,6"/>
             <UniformGrid Columns="{Binding $parent[views:SettingsView].Cols}">
@@ -655,7 +654,7 @@
                             Content="REQUIRE BOARD PIN" Tag="Browsers enter the BOARD PIN before the board opens. Recommended."/>
             </UniformGrid>
 
-            <!-- PINs (2026-10-05). They save on the keypad's OK, not on SAVE. BOARD PIN: anyone
+            <!-- PINs. They save on the keypad's OK, not on SAVE. BOARD PIN: anyone
                  here may change it. ADMIN PIN: guards the LAN settings page; once set, this card
                  stays LOCKED until the current admin PIN (or a support code) is entered. -->
             <UniformGrid Columns="{Binding $parent[views:SettingsView].PairCols}">
@@ -743,7 +742,7 @@
 
           <!-- ══════════════ PRINTER ══════════════ -->
           <StackPanel IsVisible="{Binding IsPrinterSection}">
-            <!-- LICENSE (2026-10-18): read-only. A tech reads the machine ID off the screen (a TV has
+            <!-- LICENSE: read-only. A tech reads the machine ID off the screen (a TV has
                  no keyboard); the license itself is pasted on the LAN settings page. First on the tab so the
                  ID is on screen as soon as PRINTER opens on a 960x540 TV, without scrolling. -->
             <Border Classes="card" IsVisible="{Binding HasLicenseInfo}">
@@ -828,7 +827,7 @@
               </StackPanel>
             </Border>
 
-            <!-- Ticket Format Tool, built in (2026-10-05): opens over Settings. Saves rules.json on
+            <!-- Ticket Format Tool, built in: opens over Settings. Saves rules.json on
                  its own SAVE, live from the next ticket - not part of this screen's SAVE. -->
             <Border Classes="card">
               <Grid ColumnDefinitions="*,Auto">
@@ -841,7 +840,7 @@
               </Grid>
             </Border>
 
-            <!-- Send bug report (the owner, 2026-10-05). Sends at once - not part of SAVE. The chips
+            <!-- Send bug report. Sends at once - not part of SAVE. The chips
                  let a kitchen with no keyboard describe the problem without typing; the note is
                  optional. Crash reports from an earlier run upload on their own (switch below). -->
             <Border Classes="card" IsVisible="{Binding HasBugReport}">

@@ -7,7 +7,7 @@ namespace LineBoard.Core.Services;
 public enum UrgencyBand { Normal = 0, Rush = 1, Warning = 2, Overdue = 3 }
 
 /// <summary>
-/// One-shot "prods" from the owner's spike (spike-strobe-timer.html): attention cues that fire ONCE at a
+/// One-shot "prods": attention cues that fire ONCE at a
 /// moment and then stay quiet, as opposed to a strobe. The gates here hold the per-card memory that
 /// makes "once" true across the 1s refresh, a board rebuild, a snapshot restore and a recall; the
 /// animations themselves live in the UI layer and only react to a token moving.
@@ -31,7 +31,7 @@ public static class TicketProds
 
 /// <summary>
 /// Timer pop: fires once each time a ticket's age crosses a multiple of N seconds (age > 0).
-/// The spike tested <c>age % N == 0</c> on an animation frame; a 1s refresh can land on 29.98
+/// A naive test of <c>age % N == 0</c> misses boundaries on a coarse tick; a 1s refresh can land on 29.98
 /// then 31.02 and never see 30, so this keys on floor(age / N) changing instead. The first
 /// observation only records where the card already is - a restored or recalled card that is
 /// already past several boundaries does not fire a backlog.

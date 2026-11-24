@@ -340,7 +340,7 @@ public sealed class RemoteLicenseService : ILicenseService
 /// </summary>
 public sealed class RemoteListenerStatus : IPrinterListenerService
 {
-#pragma warning disable CS0067   // never raised: the chime belongs to the kiosk
+#pragma warning disable CS0067   // never raised: the chime belongs to the KDS, not the browser mirror
     public event Action? OnOrderArrived;
 #pragma warning restore CS0067
     private RelayHealth _health = new();

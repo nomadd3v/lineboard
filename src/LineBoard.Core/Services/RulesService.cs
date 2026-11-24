@@ -4,7 +4,7 @@ using LineBoard.Core.Settings;
 namespace LineBoard.Core.Services;
 
 /// <summary>
-/// Loads and saves the per-site ticket-parsing RuleSet. Since 2026-10-05 the Ticket Format Tool
+/// Loads and saves the per-site ticket-parsing RuleSet. The Ticket Format Tool
 /// is built into the KDS (Settings > PRINTER, and the LAN admin page's /tickets), and both save
 /// through <see cref="Save"/>: an atomic write, then <see cref="Current"/> swaps to a private
 /// copy, so the printer listener (which reads Current per ticket) applies the new rules from the

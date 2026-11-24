@@ -114,8 +114,8 @@ public class App : Application
         ApplyFontFamilyMap(next);
     }
 
-    // CUSTOM TICKET COLOURS: the card body and screen background pickers were saved but never drawn
-    // (a11y audit 2026-10-18). Applied as app-level entries that shadow the skin, like the font map,
+    // CUSTOM TICKET COLOURS: the card body and screen background pickers were saved but never drawn.
+    // Applied as app-level entries that shadow the skin, like the font map,
     // and only when the saved palette differs from the skin's own - an untouched board renders the
     // skin exactly. ApplyKdsTheme clears them, so a skin preview in Settings shows the skin itself.
     public void ApplyCustomColours(KdsViewModel vm)

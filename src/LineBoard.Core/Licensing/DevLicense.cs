@@ -7,8 +7,7 @@ using System.Text.Json;
 namespace LineBoard.Core.Licensing;
 
 /// <summary>
-/// Dev licences (the owner, 2026-10-06: "i dont [want] dev license out in the wild. they have to be
-/// inert beyond my intent"). A licence whose edition is <c>dev</c> counts ONLY while this machine
+/// Dev licences. They must be inert outside the intended environment. A licence whose edition is <c>dev</c> counts ONLY while this machine
 /// is signed into the dev tailnet, and only for a short life that the licence server keeps renewing:
 ///
 ///  • Renewed dev licences are signed by a SEPARATE dev key (<see cref="LicenseService.DevPublicKeyB64"/>)
@@ -36,7 +35,7 @@ public static class DevLicense
     public static readonly TimeSpan TailnetRecheck  = TimeSpan.FromMinutes(5);
     public static readonly TimeSpan TailnetGrace    = TimeSpan.FromMinutes(15);
 
-    // Android (2026-10-18): no Tailscale CLI, so the tailnet proof is a successful check-in with the
+    // Android: no Tailscale CLI, so the tailnet proof is a successful check-in with the
     // renewal service (only reachable over the tailnet, and it whois-checks the caller). The device
     // checks in every CheckInEvery; a verified check-in counts for CheckInValidFor, then the
     // TailnetGate grace (15 min) applies on top. Off the tailnet, a dev licence goes inert within
@@ -147,7 +146,7 @@ public sealed class TailscaleCliProbe : ITailnetProbe
     {
         if (OperatingSystem.IsAndroid()) return new(false, "android: no tailnet check, dev licence inert");
         string? exe = null;
-        try { exe = Candidates().FirstOrDefault(File.Exists); } catch { }
+        try { exe = Candidates().FirstOrDefault(File.Exists); } catch { } // an unreadable install path just means "CLI not found"
         if (exe is null) return new(false, "tailscale CLI not found");
 
         try
@@ -166,7 +165,7 @@ public sealed class TailscaleCliProbe : ITailnetProbe
             _ = p.StandardError.ReadToEndAsync();
             if (!p.WaitForExit((int)_timeout.TotalMilliseconds))
             {
-                try { p.Kill(entireProcessTree: true); } catch { }
+                try { p.Kill(entireProcessTree: true); } catch { } // the process may already have exited
                 return new(false, $"tailscale status timed out after {_timeout.TotalSeconds:0}s");
             }
             // A logged-out / stopped client exits non-zero but may still print JSON; Evaluate decides.
@@ -177,7 +176,7 @@ public sealed class TailscaleCliProbe : ITailnetProbe
 }
 
 /// <summary>
-/// The Android tailnet proof (2026-10-18). There is no Tailscale CLI on Android, so "on the dev
+/// The Android tailnet proof. There is no Tailscale CLI on Android, so "on the dev
 /// tailnet" means "a renewal-service check-in succeeded recently": the service listens on the licence server's
 /// tailnet IP only and whois-checks every caller, and a check-in only counts when the token it
 /// returns is signed by the dev key, edition dev, and bound to THIS device. <see cref="Probe"/> only
@@ -236,8 +235,8 @@ public sealed class CheckInProbe : ITailnetProbe
 /// Caches the tailnet probe: the first question probes synchronously (startup), after that a
 /// re-probe runs in the background every <see cref="DevLicense.TailnetRecheck"/> so the UI tick
 /// never waits on a process. A dev licence keeps counting for <see cref="DevLicense.TailnetGrace"/>
-/// after the last good probe (a Tailscale reconnect), measured on a MONOTONIC clock because kiosk
-/// wall clocks jump.
+/// after the last good probe (a Tailscale reconnect), measured on a MONOTONIC clock because wall
+/// clocks on unattended machines jump.
 /// </summary>
 public sealed class TailnetGate
 {
@@ -360,7 +359,7 @@ public sealed class DevBootstrapWindow
                     d[p[0]] = t.ToUniversalTime();
             }
         }
-        catch { }
+        catch { } // an unreadable or corrupt stamp file is treated as "no stamps recorded"
         return d;
     }
 

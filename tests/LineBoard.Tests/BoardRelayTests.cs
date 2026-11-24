@@ -383,7 +383,7 @@ public class BoardRelayTests
         public void Dispose()
         {
             Server.Stop();
-            try { Directory.Delete(Root, true); } catch { }
+            try { Directory.Delete(Root, true); } catch { /* best-effort temp cleanup */ }
         }
     }
 
@@ -651,6 +651,6 @@ public class BoardRelayTests
         Assert.True(await Eventually(() => !board.IsConnected), "socket stayed open after disable");
 
         cts.Cancel();
-        try { await run; } catch (OperationCanceledException) { }
+        try { await run; } catch (OperationCanceledException) { /* expected: the run loop is cancelled */ }
     }
 }

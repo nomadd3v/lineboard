@@ -29,9 +29,9 @@ public class OrderService : IOrderService
     }
 
     // ── Crash recovery ───────────────────────────────────────────────────────────────────
-    // Orders lived only in memory, so a crash or a restart lost the whole board and the kitchen
-    // had to have every open ticket reprinted from the POS. The active set is now checkpointed to
-    // disk and restored at startup. Only RECENT orders come back: restoring a day-old board would
+    // Orders live in memory, so the active set is checkpointed to disk and restored at startup;
+    // otherwise a crash or restart would lose the whole board and every open ticket would have to
+    // be reprinted from the POS. Only RECENT orders come back: restoring a day-old board would
     // be worse than restoring nothing.
     private static string SnapshotPath => Path.Combine(DiagnosticsLog.LogDir, "board.snapshot.json");
     private const int RestoreWindowHours = 6;
@@ -161,10 +161,10 @@ public class OrderService : IOrderService
         order.Status = OrderStatus.Completed;
         order.BumpedAt = DateTime.UtcNow;
         MarkDirty();
-        // PERF: drop the completed order out of the active working set. Previously it was
-        // left in _orders (just flagged Completed), so _orders grew for the whole shift and
-        // the per-second GetActiveOrders scan/sort cost scaled with total tickets ever, not
-        // with what's on screen. It now lives only in _bumpedOrders (for Recall / all-day).
+        // PERF: drop the completed order out of the active working set. Leaving it in _orders
+        // (just flagged Completed) would grow _orders for the whole shift, and the per-second
+        // GetActiveOrders scan/sort would scale with total tickets ever, not with what's on
+        // screen. It lives only in _bumpedOrders (for Recall / all-day).
         _orders.Remove(order);
         _bumpedOrders.Add(order);
         if (_bumpedOrders.Count > MaxBumpedHistory)                       // shed oldest completed cruft
@@ -268,7 +268,7 @@ public class OrderService : IOrderService
             // expo verification that may already have arrived from another station.
             if (item.CompletionStage == 0) item.CompletionStage = 1;
 
-            // ITEM-BY-ITEM BUMP (the owner, 2026-10-18): striking the last open line finishes the
+            // ITEM-BY-ITEM BUMP: striking the last open line finishes the
             // ticket straight away - no extra confirm; Recall is the undo. Only a bump that
             // actually flipped a line counts, so a re-sent relay command on a line that was
             // already struck can never clear the ticket by itself.

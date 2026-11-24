@@ -78,7 +78,7 @@
                     Classes.remake="{Binding HasRemake}"
                     Tapped="OnCardTapped"
                     Margin="5,5" VerticalAlignment="Top">
-                <!-- Density pass (the owner, 2026-10-04 "apply this same rules to each"): width from
+                <!-- Density: width from
                      TEXT SIZE, whole cards only; IsColumnFlow tells the converter there is no
                      vertical-scrollbar gutter under sideways paging. -->
                 <Border.Width>
@@ -94,10 +94,9 @@
 
                 <Grid RowDefinitions="Auto,Auto,Auto">
 
-                    <!-- Status band, two lines (was a status-word tab + a three-line centred meta block
-                         + a 44pt clock). Line one: destination | elapsed - the clock is still the
-                         biggest thing on the ticket, now on the urgency-coloured band that used to
-                         carry the status word (the colour IS the status). Line two: ORDER number and
+                    <!-- Status band, two lines. Line one: destination | elapsed - the clock is the
+                         biggest thing on the ticket, on the urgency-coloured band
+                         (the colour IS the status). Line two: ORDER number and
                          server, small. Under 300px the destination takes line one and elapsed leads
                          line two, server hidden. -->
                     <Border Grid.Row="0" Classes="ticket-head" beh:Prods.AgeFlashToken="{Binding AgeFlashToken}" Padding="10,5,10,5">
@@ -287,7 +286,7 @@
                     Classes.remake="{Binding HasRemake}"
                     Tapped="OnCardTapped"
                     Margin="5,5" VerticalAlignment="Top">
-                <!-- Density pass (the owner, 2026-10-04 "apply this same rules to each"): width from
+                <!-- Density: width from
                      TEXT SIZE, whole cards only; IsColumnFlow = no vertical-scrollbar gutter. -->
                 <Border.Width>
                     <MultiBinding Converter="{StaticResource CardWidth}">
@@ -484,7 +483,7 @@
                     Classes.remake="{Binding HasRemake}"
                     Tapped="OnCardTapped"
                     Margin="5,5" VerticalAlignment="Top">
-                <!-- Density pass (the owner, 2026-10-04 "apply this same rules to each"): width from
+                <!-- Density: width from
                      TEXT SIZE, whole cards only; IsColumnFlow = no vertical-scrollbar gutter. -->
                 <Border.Width>
                     <MultiBinding Converter="{StaticResource CardWidth}">
@@ -682,7 +681,7 @@
                     Margin="5,5" CornerRadius="8" ClipToBounds="True"
                     BorderThickness="1" BorderBrush="{DynamicResource KdsCardBorder}"
                     VerticalAlignment="Top">
-                <!-- Density pass (the owner, 2026-10-04 "apply this same rules to each"): width from
+                <!-- Density: width from
                      TEXT SIZE, whole cards only; IsColumnFlow = no vertical-scrollbar gutter. -->
                 <Border.Width>
                     <MultiBinding Converter="{StaticResource CardWidth}">
@@ -697,8 +696,7 @@
 
                 <Grid RowDefinitions="Auto,Auto,Auto">
 
-                    <!-- Status band (tinted fill + 2px urgency underline), TWO lines - it used to be a
-                         band (#order | elapsed) plus a separate ruled meta row (destination | server).
+                    <!-- Status band (tinted fill + 2px urgency underline), TWO lines.
                          Line one: destination | elapsed. Line two: #order, the order-type badge and
                          server, small. Under 300px the destination takes line one and elapsed leads
                          line two (server hidden). -->
@@ -891,11 +889,11 @@
                          under 240px (portrait tablet) the band goes COMPACT: destination alone on
                          top, ticket number beside the clock - the table is hierarchy #2, the number
                          #6, and "ORDER 1042 • Table A2" cannot survive two lines at 180px. -->
-                    <!-- Density pass (the owner, 2026-10-02 "Tighten it up"): the band is two lines, not
+                    <!-- Density: the band is two lines, not
                          three. Elapsed (hierarchy #1) sits big at the right of the destination
                          (#2); ticket number and server share the small second line. -->
-                    <!-- CONTINUATION PART (the owner, 2026-10-17): no band - a repeated header "makes it look like 2
-                         different tickets". A slim status-coloured edge keeps the ticket's colour, and a small
+                    <!-- CONTINUATION PART: no band - a repeated header would make it look like 2
+                         different tickets. A slim status-coloured edge keeps the ticket's colour, and a small
                          muted "↳ 2/4" says where it came from. The planner measures this strip (ContHeadChrome). -->
                     <!-- Header follows TEXT SIZE (a11y 1.4.4): scaled as a unit above the default size, never below. -->
                     <LayoutTransformControl Grid.Row="0" LayoutTransform="{Binding ElementName=Root, Path=DataContext.HeaderTransform}">
@@ -1011,12 +1009,11 @@
                                                         <TextBlock Grid.Column="0" Classes="clean-modifier" Text="{Binding Text}"
                                                                    FontSize="{Binding ElementName=Root, Path=DataContext.ModifierFontSize}"
                                                                    TextWrapping="Wrap" VerticalAlignment="Center">
-                                                            <!-- Honour the configurable modifier colour, like every other skin.
-                                                                 This used to be hardcoded to KdsSecondary, which on the white
-                                                                 Clean Square card read as washed-out grey AND ignored the
-                                                                 Modifier text setting entirely. Done AND verified both pass
-                                                                 the same slate DoneLineBrush (polish pass 2026-10-15; was 0.55
-                                                                 opacity, 2.5:1), so completion stays single-tier. -->
+                                                            <!-- Honour the configurable modifier colour, like every other skin
+                                                                 (KdsSecondary would read as washed-out grey on the white
+                                                                 Clean Square card and ignore the Modifier text setting). Done AND verified both pass
+                                                                 the same slate DoneLineBrush (0.55 opacity would be
+                                                                 2.5:1), so completion stays single-tier. -->
                                                             <TextBlock.Foreground>
                                                                 <MultiBinding Converter="{StaticResource ModifierBrush}">
                                                                     <Binding Path="Text" />
@@ -1045,7 +1042,7 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
 
-                    <!-- Footer: quiet top rule + ONE 40px line (48 before the 2026-10-15 polish pass). "BUMP ORDER" while it can bump; when it
+                    <!-- Footer: quiet top rule + ONE 40px line. "BUMP ORDER" while it can bump; when it
                          cannot, the line says why instead (no second line, no tag). -->
                     <Border Grid.Row="2" IsVisible="{Binding ShowFooter}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource KdsItemBorder}">
                         <Button Classes="clean-bump" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
@@ -1068,7 +1065,7 @@
             </Border>
         </DataTemplate>
 
-        <!-- LEAN CLEAN SQUARE (2026-10-16): Clean Square header + footer with a lean item list, used on the
+        <!-- LEAN CLEAN SQUARE: Clean Square header + footer with a lean item list, used on the
              Android head (RenderBudget.LeanCards). Keep the header/footer in step with CleanSquareCardTemplate. -->
         <DataTemplate x:Key="LeanCleanSquareCardTemplate">
             <Border Classes="card clean-square-card"
@@ -1100,11 +1097,11 @@
                          under 240px (portrait tablet) the band goes COMPACT: destination alone on
                          top, ticket number beside the clock - the table is hierarchy #2, the number
                          #6, and "ORDER 1042 • Table A2" cannot survive two lines at 180px. -->
-                    <!-- Density pass (the owner, 2026-10-02 "Tighten it up"): the band is two lines, not
+                    <!-- Density: the band is two lines, not
                          three. Elapsed (hierarchy #1) sits big at the right of the destination
                          (#2); ticket number and server share the small second line. -->
-                    <!-- CONTINUATION PART (the owner, 2026-10-17): no band - a repeated header "makes it look like 2
-                         different tickets". A slim status-coloured edge keeps the ticket's colour, and a small
+                    <!-- CONTINUATION PART: no band - a repeated header would make it look like 2
+                         different tickets. A slim status-coloured edge keeps the ticket's colour, and a small
                          muted "↳ 2/4" says where it came from. The planner measures this strip (ContHeadChrome). -->
                     <!-- Header follows TEXT SIZE (a11y 1.4.4): scaled as a unit above the default size, never below. -->
                     <LayoutTransformControl Grid.Row="0" LayoutTransform="{Binding ElementName=Root, Path=DataContext.HeaderTransform}">
@@ -1190,7 +1187,7 @@
                         </ItemsControl>
                     </ScrollViewer>
 
-                    <!-- Footer: quiet top rule + ONE 40px line (48 before the 2026-10-15 polish pass). "BUMP ORDER" while it can bump; when it
+                    <!-- Footer: quiet top rule + ONE 40px line. "BUMP ORDER" while it can bump; when it
                          cannot, the line says why instead (no second line, no tag). -->
                     <Border Grid.Row="2" IsVisible="{Binding ShowFooter}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource KdsItemBorder}">
                         <Button Classes="clean-bump" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
@@ -1214,7 +1211,7 @@
         </DataTemplate>
 
         <!-- ══════════════════════════════════════════════════════════════════════
-             FLEET  (2026-10-17, corporate polish)
+             FLEET (corporate look)
              The enterprise QSR look: white card, 6px radius, 1px edge. A 4px status
              accent bar across the top (green / amber / red, red for rush), a pale
              header band - order number left, elapsed timer right in the status colour
@@ -1260,7 +1257,7 @@
                             <StackPanel Spacing="2">
                                 <Grid ColumnDefinitions="*,Auto">
                                     <!-- WrapPanel, not a horizontal StackPanel: in a narrow column the badges drop under
-                                         the order number instead of running under the timer (a11y pass 2026-10-18). -->
+                                         the order number instead of running under the timer (accessibility). -->
                                     <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
                                         <TextBlock Classes="fleet-order" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,8,0"><Run Text="{Binding OrderNumber, StringFormat='#{0}'}" /><Run Text="{Binding FirstPartSuffix}" FontSize="13" /></TextBlock>
                                         <Border Classes="fleet-badge" IsVisible="{Binding IsRush}" VerticalAlignment="Center" Margin="0,2,8,2"><TextBlock Text="RUSH" /></Border>
@@ -1440,7 +1437,7 @@
                             <StackPanel Spacing="2">
                                 <Grid ColumnDefinitions="*,Auto">
                                     <!-- WrapPanel, not a horizontal StackPanel: in a narrow column the badges drop under
-                                         the order number instead of running under the timer (a11y pass 2026-10-18). -->
+                                         the order number instead of running under the timer (accessibility). -->
                                     <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
                                         <TextBlock Classes="fleet-order" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,8,0"><Run Text="{Binding OrderNumber, StringFormat='#{0}'}" /><Run Text="{Binding FirstPartSuffix}" FontSize="13" /></TextBlock>
                                         <Border Classes="fleet-badge" IsVisible="{Binding IsRush}" VerticalAlignment="Center" Margin="0,2,8,2"><TextBlock Text="RUSH" /></Border>
@@ -1472,7 +1469,7 @@
                     </LayoutTransformControl>
 
                     <!-- Items, LEAN (Android): one LeanItemBlock per line, the LeanCleanSquareCardTemplate body at
-                         Fleet's sizes - a full card costs ~800 ms to first-measure on a Fire TV, a lean one ~60 ms. -->
+                         Fleet's sizes - a full card costs ~800 ms to first-measure on a low-end TV box, a lean one ~60 ms. -->
                     <!-- Inset on the ItemsControl, not ScrollViewer.Padding (see LeanCleanSquareCardTemplate). -->
                     <ScrollViewer Grid.Row="2"
                                   HorizontalScrollBarVisibility="Disabled"
@@ -1555,7 +1552,7 @@
                     BorderThickness="1"
                     BorderBrush="{DynamicResource KdsCardBorder}"
                     VerticalAlignment="Top">
-                <!-- Density pass (the owner, 2026-10-04 "apply this same rules to each"): width from
+                <!-- Density: width from
                      TEXT SIZE, whole cards only - the 5th binding (IsColumnFlow) is what tells the
                      converter there is no vertical-scrollbar gutter under sideways paging. -->
                 <Border.Width>
@@ -1582,8 +1579,8 @@
                          position is gone - the header is two lines, not three. Under 260px (every
                          text-sized column at 1280 and 1024 for TEXT SIZE 23) the destination takes the
                          first line and elapsed leads the second, so "TABLE 1" never wraps off on its own. -->
-                    <!-- CONTINUATION PART (the owner, 2026-10-17): no band - a repeated header "makes it look like 2
-                         different tickets". A slim status-coloured edge keeps the ticket's colour, and a small
+                    <!-- CONTINUATION PART: no band - a repeated header would make it look like 2
+                         different tickets. A slim status-coloured edge keeps the ticket's colour, and a small
                          muted "↳ 2/4" says where it came from. The planner measures this strip (ContHeadChrome). -->
                     <!-- Header follows TEXT SIZE (a11y 1.4.4): scaled as a unit above the default size, never below. -->
                     <LayoutTransformControl Grid.Row="0" LayoutTransform="{Binding ElementName=Root, Path=DataContext.HeaderTransform}">
@@ -1616,7 +1613,7 @@
                                            TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
                                            Text="{Binding HeaderTitleDisplay}"
                                            IsVisible="{Binding $parent[Border].Bounds.Width, Converter={StaticResource WideEnough}, ConverterParameter=!260}" />
-                                <!-- Second line WRAPS (polish pass 2026-10-15): at the bigger 14px meta, "#5004 1/3 FIRE 3:09 PM"
+                                <!-- Second line WRAPS: at the bigger 14px meta, "#5004 1/3 FIRE 3:09 PM"
                                      ran off a 246px card, so the FIRE time drops to a third line instead. -->
                                 <Grid ColumnDefinitions="*,Auto">
                                   <WrapPanel Grid.Column="0" Orientation="Horizontal">
@@ -1677,7 +1674,7 @@
                                   Padding="8,4,6,0">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <!-- 3px from the last modifier to the next dish (5 before the 2026-10-15 polish pass). -->
+                                <!-- 3px from the last modifier to the next dish. -->
                                 <StackPanel Margin="0,0,0,3">
                                     <!-- Course/seat header: caps label over a hairline rule, hairline-style. -->
                                     <Border IsVisible="{Binding ShowSeatHeader}" Margin="0,1,0,2"
@@ -1698,8 +1695,8 @@
                                       <StackPanel>
                                         <Grid ColumnDefinitions="Auto,*">
                                             <!-- Item text follows the operator's Display > Item size setting,
-                                                 like every other skin. A fixed size here meant the one lever
-                                                 that trades density for reach did nothing on this board. -->
+                                                 like every other skin. A fixed size would make the setting
+                                                 that trades density for reach do nothing on this board. -->
                                             <TextBlock Grid.Column="0" Classes="charcoal-item-name" MinWidth="22" Margin="0,0,4,0"
                                                        FontSize="{Binding ElementName=Root, Path=DataContext.ItemFontSize}"
                                                        Text="{Binding Item.Quantity, Mode=OneWay}" />
@@ -1751,7 +1748,7 @@
                     </ItemsControl>
                     </ScrollViewer>
 
-                    <!-- Footer: hairline rule + ONE 40px line (48 before the 2026-10-15 polish pass). "BUMP ORDER" while it can bump; when it
+                    <!-- Footer: hairline rule + ONE 40px line. "BUMP ORDER" while it can bump; when it
                          cannot, the line says why instead (no second line, no tag). -->
                     <Border Grid.Row="2" IsVisible="{Binding ShowFooter}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource KdsItemBorder}">
                         <Button Classes="charcoal-bump" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
@@ -1792,7 +1789,7 @@
                     Classes.remake="{Binding HasRemake}"
                     Tapped="OnCardTapped"
                     Margin="5,4" VerticalAlignment="Top">
-                <!-- Density pass (the owner, 2026-10-04 "apply this same rules to each"): width from
+                <!-- Density: width from
                      TEXT SIZE, whole cards only; IsColumnFlow = no vertical-scrollbar gutter. -->
                 <Border.Width>
                     <MultiBinding Converter="{StaticResource CardWidth}">
@@ -1991,7 +1988,7 @@
                     Classes.remake="{Binding HasRemake}"
                     Tapped="OnCardTapped"
                     Margin="5,4" VerticalAlignment="Top">
-                <!-- Density pass (the owner, 2026-10-04 "apply this same rules to each"): width from
+                <!-- Density: width from
                      TEXT SIZE, whole cards only; IsColumnFlow = no vertical-scrollbar gutter. -->
                 <Border.Width>
                     <MultiBinding Converter="{StaticResource CardWidth}">
@@ -2588,11 +2585,11 @@
         <Style Selector="Border.card.warning Border.ticket-head"><Setter Property="Background" Value="{DynamicResource KdsStatusWarning}" /></Style>
         <Style Selector="Border.card.overdue Border.ticket-head"><Setter Property="Background" Value="{DynamicResource KdsStatusOverdue}" /></Style>
         <!-- Remake wins over urgency. Re-declared after the urgency fills: the static remake fill above
-             lost to them by declaration order, so a low-motion head (low-end tablet) drew the dark remake text
-             on the normal or overdue band, 1.3:1 on Charcoal (a11y audit 2026-10-18). Fleet keeps
+             loses to them by declaration order, so a low-motion head (low-end tablet) would draw the dark remake text
+             on the normal or overdue band, 1.3:1 on Charcoal. Fleet keeps
              its urgency bar and shows remake as a badge. -->
         <Style Selector="UserControl:not(.fleet) Border.card.remake Border.ticket-head"><Setter Property="Background" Value="{DynamicResource KdsRemakeA}" /></Style>
-        <!-- Clean Square + Charcoal (polish pass 2026-10-15): dark text on the amber bands (rush,
+        <!-- Clean Square + Charcoal: dark text on the amber bands (rush,
              warning), white again once overdue turns the band red, remake keeps its own text. Same
              declaration-order escalation as the backgrounds above. -->
         <Style Selector="Border.card.clean-square-card.rush TextBlock.status-text, Border.card.charcoal-card.rush TextBlock.status-text"><Setter Property="Foreground" Value="{DynamicResource KdsStatusTextOnAmber}" /></Style>
@@ -2734,12 +2731,10 @@
 
         <!-- Big touch action tiles (hybrid bottom rail, mockup H) -->
         <!-- Rail action tiles.
-             Every tile used to be a near-black fill with a 2px SATURATED border and matching
-             text — amber HOLD, purple RECALL, green BUMP — all at full chroma beneath cream
-             tickets. Four competing accents is not a hierarchy, and none of those hues appear
-             anywhere else in the skin, so the whole rail read as a separate product.
-             Now: ONE primary action carries the skin's accent as a solid fill; everything else
-             is a quiet slate tile with a hairline border. Colour marks importance again. -->
+             Per-tile saturated accents (amber HOLD, purple RECALL, green BUMP) would compete with each
+             other and with the skin's palette, so the rail would read as a separate product.
+             Instead: ONE primary action carries the skin's accent as a solid fill; everything else
+             is a quiet slate tile with a hairline border. Colour marks importance. -->
         <Style Selector="Button.action-tile">
             <Setter Property="Background" Value="{DynamicResource KdsRailTile}" />
             <Setter Property="Foreground" Value="{DynamicResource KdsRailText}" />
@@ -2795,7 +2790,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource KdsRailPrimary}" />
         </Style>
 
-        <!-- Empty board (chrome polish 2026-10-17): quiet, centred, never in the way. -->
+        <!-- Empty board: quiet, centred, never in the way. -->
         <Style Selector="TextBlock.empty-title">
             <Setter Property="Foreground" Value="{DynamicResource KdsSecondary}" />
             <Setter Property="FontSize" Value="18" />
@@ -2919,7 +2914,7 @@
         <Style Selector="Button.clean-modifier-row">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
-            <!-- Polish pass (2026-10-15): 0 / 24, was 0,1 / 26 - same finger target as Charcoal. -->
+            <!-- Padding 0 / MinHeight 24: same finger target as Charcoal. -->
             <Setter Property="Padding" Value="0" />
             <Setter Property="MinHeight" Value="24" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -2962,12 +2957,12 @@
         <Style Selector="Button.clean-bump /template/ ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
         <Style Selector="Button.clean-bump:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource KdsRowHover}" /></Style>
         <!-- KdsCardBumpText, not KdsAccent: the accent also draws on the black board, where the deeper
-             blue (5.8:1 on the white card, was 3.9:1) would be too dark. -->
+             blue (5.8:1 on the white card) would be too dark. -->
         <Style Selector="TextBlock.clean-bump-title"><Setter Property="Foreground" Value="{DynamicResource KdsCardBumpText}" /></Style>
         <Style Selector="TextBlock.clean-bump-helper"><Setter Property="Foreground" Value="{DynamicResource KdsMutedOnLight}" /></Style>
         <Style Selector="Button.clean-bump:disabled TextBlock.clean-bump-title"><Setter Property="Foreground" Value="{DynamicResource KdsMutedOnLight}" /></Style>
 
-        <!-- ── Fleet (2026-10-17) ────────────────────────────────────────────── -->
+        <!-- ── Fleet ────────────────────────────────────────────── -->
         <!-- The card edge stays neutral whatever the urgency: status lives in the accent bar and the
              timer colour. Declared after the Border.card.* urgency rules, so it wins on this skin only. -->
         <Style Selector="Border.card.fleet-card"><Setter Property="BorderBrush" Value="{DynamicResource KdsCardBorder}" /><Setter Property="BoxShadow" Value="none" /></Style>
@@ -3105,7 +3100,7 @@
         <!-- Done modifier: slate (DoneLineBrush, via the converter) + strike-through. Was 0.5 opacity, 2.7:1. -->
         <Style Selector="Button.charcoal-modifier-row.kitchen-done TextBlock.charcoal-modifier"><Setter Property="TextDecorations" Value="Strikethrough" /></Style>
         <Style Selector="Button.charcoal-modifier-row.expo-verified TextBlock.charcoal-modifier"><Setter Property="TextDecorations" Value="Strikethrough" /></Style>
-        <!-- Allergy lines (polish pass 2026-10-15), both skins: bold on yellow while open, plain once done. -->
+        <!-- Allergy lines, both skins: bold on yellow while open, plain once done. -->
         <Style Selector="Button.clean-modifier-row.allergen /template/ ContentPresenter, Button.charcoal-modifier-row.allergen /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource KdsAllergen}" />
             <Setter Property="CornerRadius" Value="3" />
@@ -3127,7 +3122,7 @@
         <Style Selector="TextBlock.charcoal-bump-helper"><Setter Property="Foreground" Value="{DynamicResource KdsMutedOnLight}" /></Style>
         <Style Selector="Button.charcoal-bump:disabled TextBlock.charcoal-bump-title"><Setter Property="Foreground" Value="{DynamicResource KdsMutedOnLight}" /></Style>
 
-        <!-- ── Hybrid density pass (2026-10-04): one tap block per dish ───────────
+        <!-- ── Hybrid density: one tap block per dish ───────────
              Declared LAST so these win over the shared touch-row / modifier-row / state-box
              rules above (Avalonia: later style wins at equal specificity). -->
         <Style Selector="Button.hybrid-item-block">
@@ -3194,7 +3189,7 @@
         <Style Selector="Path.hybrid-mod-check"><Setter Property="Width" Value="10" /><Setter Property="Height" Value="8" /><Setter Property="StrokeThickness" Value="2.4" /></Style>
         <Style Selector="TextBlock.hybrid-seat-header"><Setter Property="Margin" Value="0,2,0,2" /><Setter Property="FontSize" Value="13" /></Style>
 
-        <!-- ── Classic Contrast density pass (2026-10-04): one tap block per dish ─
+        <!-- ── Classic Contrast density: one tap block per dish ─
              Scoped classes (classic-*) so the shared flat-row rules the Dark / terminal skins
              still use are untouched. The receipt keeps its green wash for done lines. -->
         <Style Selector="Button.classic-item-block">
@@ -3244,7 +3239,7 @@
         </Style>
         <Style Selector="Button.classic-mod:pressed /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource KdsCardPressed}" /></Style>
         <Style Selector="TextBlock.classic-seat-header"><Setter Property="Margin" Value="0,2,0,1" /><Setter Property="FontSize" Value="13" /></Style>
-        <!-- ── Dark Kitchen density pass (2026-10-04): one tap block per dish ─────
+        <!-- ── Dark Kitchen density: one tap block per dish ─────
              Scoped dark-* classes; the shared flat-row rules (terminal skins) untouched. -->
         <Style Selector="Button.dark-item-block">
             <Setter Property="Background" Value="Transparent" />
@@ -3293,7 +3288,7 @@
         </Style>
         <Style Selector="Button.dark-mod:pressed /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource KdsCardPressed}" /></Style>
         <Style Selector="TextBlock.dark-seat-header"><Setter Property="Margin" Value="0,2,0,1" /><Setter Property="FontSize" Value="13" /></Style>
-        <!-- ── Terminal density pass (2026-10-04): one tap block per dish ─────────
+        <!-- ── Terminal density: one tap block per dish ─────────
              Dense / Green terminal and Modern Monochrome. Same visuals as the shared flat-row
              (no box; done = KdsDone wash + done text, verified = verified text at 72%), but the
              state lives on the dish line (terminal-dish) and each modifier row, never on the
@@ -3345,7 +3340,7 @@
         <Style Selector="Button.terminal-mod:pressed /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource KdsCardPressed}" /></Style>
         <Style Selector="TextBlock.terminal-seat-header"><Setter Property="Margin" Value="0,2,0,1" /><Setter Property="FontSize" Value="13" /></Style>
         <Style Selector="Button.terminal-bump:disabled /template/ ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
-        <!-- Green phosphor / Modern Monochrome header (density pass 2026-10-04). -->
+        <!-- Green phosphor / Modern Monochrome header (density). -->
         <Style Selector="TextBlock.green-dest"><Setter Property="Foreground" Value="{DynamicResource KdsCardText}" /></Style>
         <Style Selector="UserControl.monochrome TextBlock.green-dest"><Setter Property="FontWeight" Value="SemiBold" /></Style>
     </UserControl.Styles>
@@ -3365,9 +3360,8 @@
              costs nothing per ticket.
              ══════════════════════════════════════════════════════════════════════ -->
 
-        <!-- SLIM RAIL (the owner, 2026-10-16: "across all version the top rail needs by slimmer"):
-             every variant lost a third of its padding and a few points of type so the board gets
-             the rows back. BOTTOM BUTTONS (KdsSettings.BottomRailButtons) hides the whole row. -->
+        <!-- SLIM RAIL: every variant uses a third less padding and a few points less type so the
+             board gets the rows back. BOTTOM BUTTONS (KdsSettings.BottomRailButtons) hides the whole row. -->
         <Panel Grid.Row="0" Grid.ColumnSpan="2" IsVisible="{Binding SkinRailsVisible}">
         <!-- Hybrid expo (mockup H): status summary, centred STATION pill, CHANGE ROLE. -->
         <Border Classes="top-rail" Padding="14,4" BorderThickness="0,0,0,1"
@@ -3481,7 +3475,7 @@
             </Grid>
         </Border>
 
-        <!-- Fleet (2026-10-17): one 48px strip. Brand + station at the left, the open count and
+        <!-- Fleet: one 48px strip. Brand + station at the left, the open count and
              the two system actions at the right. Text only. Operational actions live in the
              bottom rail, so nothing is repeated. -->
         <Border Classes="top-rail" Padding="16,0" BorderThickness="0,0,0,1" MinHeight="48"
@@ -3643,8 +3637,7 @@
                 </ItemsControl>
             </ScrollViewer>
 
-            <!-- EMPTY BOARD (chrome polish 2026-10-17). A bare black rectangle between the rails was the
-                 first thing a demo showed. Now: the station's wall clock and a quiet line, so an empty
+            <!-- EMPTY BOARD. A bare black rectangle between the rails looks broken, so show the station's wall clock and a quiet line; an empty
                  board still looks switched on and staffed. Not hit-testable; hidden the moment a ticket
                  lands (KdsViewModel.IsBoardEmpty). No splash - this is the resting state, not a start-up. -->
             <StackPanel Grid.Column="0" Grid.ColumnSpan="2" Spacing="6"
@@ -3689,10 +3682,10 @@
              BOTTOM RAIL — one variant per skin family.
              ══════════════════════════════════════════════════════════════════════ -->
 
-        <!-- BOTTOM BUTTONS (KdsSettings.BottomRailButtons, the owner 2026-10-16): one rail for every skin,
+        <!-- BOTTOM BUTTONS (KdsSettings.BottomRailButtons): one rail for every skin,
              shown instead of the skin's own top and bottom rails. Big tiles because it exists for
              touch: BUMP is the primary, HOLD / DELETED follow their feature switches, the open
-             count sits at the right where the top rail used to say it. -->
+             count sits at the right where the top rail says it. -->
         <Border Grid.Row="3" Grid.ColumnSpan="2" Classes="bottom-rail" BorderThickness="0,1,0,0" Padding="8,6"
                 IsVisible="{Binding WideBigRailVisible}">
             <Grid ColumnDefinitions="*,*,*,*,*,Auto">
@@ -3739,7 +3732,7 @@
             </Grid>
         </Border>
 
-        <!-- PHONE RAIL (2026-10-17): the one rail on a phone-sized board, portrait or landscape, on every
+        <!-- PHONE RAIL: the one rail on a phone-sized board, portrait or landscape, on every
              skin. Icon over a short caption so five actions fit 411 px; 56 px tall keeps every target
              above the 48 px touch minimum. A UniformGrid counts only visible tiles, so HOLD / DELETED
              follow their feature switches without leaving gaps. -->
@@ -3949,7 +3942,7 @@
             </Border>
         </Border>
 
-        <!-- Fleet (2026-10-17): equal-width, iconless text tiles. BUMP filled, the rest outlined.
+        <!-- Fleet: equal-width, iconless text tiles. BUMP filled, the rest outlined.
              UniformGrid counts only visible tiles, so a hidden HOLD / DELETED closes up instead of leaving a gap. -->
         <Border Classes="bottom-rail" BorderThickness="0,1,0,0" Padding="10,8"
                 IsVisible="{Binding IsFleetTheme}">
@@ -4002,9 +3995,9 @@
             </Border>
 
             <!-- License watermark (GRACE / UNLICENSED): a strip UNDER the header, so the rail's
-                 RECALL / SETTINGS / counts stay visible. It used to sit on row 0 over the header and,
-                 declared after SettingsHost, over the settings drawer too (low-end tablet test 2026-10-16:
-                 "we cant get into menus"). Nags without blocking - the board below stays usable. -->
+                 RECALL / SETTINGS / counts stay visible. On row 0 it would cover the header and,
+                 declared after SettingsHost, the settings drawer too (on a low-end tablet the settings could not be
+                 reached). Nags without blocking - the board below stays usable. -->
             <Border
                     IsVisible="{Binding LicenseWarningVisible}"
                     IsHitTestVisible="False"
@@ -4036,7 +4029,7 @@
         <Border Grid.Row="0" Grid.RowSpan="4" Grid.ColumnSpan="2"
                 IsVisible="{Binding ShowTrash}"
                 Background="{DynamicResource KdsScrim}">
-            <!-- Chrome polish (2026-10-17): same voice as the rest of the shell - caps, outlined header
+            <!-- Chrome: same voice as the rest of the shell - caps, outlined header
                  actions, skin tokens throughout, an inset that scales with the screen. -->
             <Border Background="{DynamicResource KdsOverlay}" CornerRadius="10" Margin="32,24" MaxWidth="960"
                     BorderBrush="{DynamicResource KdsOverlayBorder}" BorderThickness="1" VerticalAlignment="Stretch">

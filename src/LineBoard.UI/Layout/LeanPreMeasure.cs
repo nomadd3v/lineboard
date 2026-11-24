@@ -10,9 +10,9 @@ using LineBoard.UI.Controls;
 namespace LineBoard.UI.Layout;
 
 /// <summary>
-/// LEVER C (2026-10-17, Fire TV): measure a NEW lean ticket with a TextLayout before any card
+/// Measure a NEW lean ticket with a TextLayout before any card
 /// exists for it, so the carry-over planner can split it on its first appearance instead of
-/// rendering the whole ticket once (a 60-line ticket = ~240 controls = 0.4-0.6 s on the TV) just
+/// rendering the whole ticket once (a 60-line ticket = ~240 controls = 0.4-0.6 s on a low-end TV box) just
 /// so the measure walk could read it. Everything the layout depends on is OBSERVED from a real
 /// lean line of the current epoch - typeface, the line's wrap width, the per-line chrome - and the
 /// card chrome comes from a real full reading, so a synthesized measure matches the rendered one
@@ -34,7 +34,7 @@ public sealed class LeanPreMeasure
     /// Line widths differ across cards: a whole ticket that overflows shows a scrollbar (11 px
     /// narrower) until the plan splits it, and a part never does. The width that matters is the
     /// WIDEST - what a part gets - otherwise every long ticket measured 2 rows tall and the real
-    /// walk re-planned it a frame later (the 0.48 s burst this lever is meant to remove).
+    /// walk re-planned it a frame later (a 0.48 s burst this pre-measure avoids).
     /// </summary>
     public void ObserveLine(LeanItemBlock block, Control container)
     {
@@ -61,6 +61,7 @@ public sealed class LeanPreMeasure
 
     /// <summary>The text height of one lean line as the block would lay it out (no line chrome).</summary>
     public double LineTextHeight(ItemLineViewModel line) => LineTextHeight(line, _lineWidth);
+    /// <summary>Lays out the line's text (seat header, quantity + name, tick, modifiers) with a TextLayout wrapped at <paramref name="maxWidth"/>, mirroring LeanItemBlock's runs, and returns its height.</summary>
     public double LineTextHeight(ItemLineViewModel line, double maxWidth)
     {
         var overrides = new List<ValueSpan<TextRunProperties>>();
@@ -77,7 +78,7 @@ public sealed class LeanPreMeasure
         }
         sb.Append(line.Item.Quantity).Append("  ").Append(line.NameDisplay);
         if (line.IsKitchenDone || line.IsExpoVerified) sb.Append("  \u2713");
-        // Same run coalescing as LeanItemBlock.Rebuild (lever E): one span per stretch of equal-looking modifiers.
+        // Same run coalescing as LeanItemBlock.Rebuild (see LeanItemBlock): one span per stretch of equal-looking modifiers.
         int spanStart = -1; bool spanBold = false;
         foreach (var m in line.Modifiers)
         {
@@ -110,6 +111,11 @@ public sealed class LeanPreMeasure
         return (real, synth, block.Bounds.Width, text);
     }
 
+    /// <summary>
+    /// Synthesizes a card measurement for an order that has no realized card yet: each line's text
+    /// height plus the observed per-line chrome, with the card chrome copied from the last real
+    /// reading. Returns null until a lean line and a full reading have been observed.
+    /// </summary>
     public TicketMeasure? Measure(KdsOrder order)
     {
         if (!Ready) return null;

@@ -3,8 +3,8 @@ using LineBoard.Core.Services;
 namespace LineBoard.Tests;
 
 /// <summary>
-/// RulesService loads the RuleSet the Ticket Format Tool saves (built into the KDS since
-/// 2026-10-05; its Save() is covered in TicketFormatTests).
+/// RulesService loads the RuleSet the Ticket Format Tool saves (built into the KDS;
+/// its Save() is covered in TicketFormatTests).
 ///
 /// The one behaviour that matters most here: a missing or malformed rules.json must NEVER brick
 /// ticket parsing. Current simply comes back null in both cases, which EscPosParser.Parse

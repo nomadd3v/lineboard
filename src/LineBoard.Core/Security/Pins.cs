@@ -15,7 +15,7 @@ public static class PinHasher
 {
     public const int MinLength = 4;
     public const int MaxLength = 6;
-    private const int Iterations = 60_000;   // ~50 ms on the Celeron J3455 kiosks; login only
+    private const int Iterations = 60_000;   // ~50 ms on low-power kiosk CPUs; login only
     private const string Scheme = "pbkdf2-sha256";
 
     /// <summary>4-6 ASCII digits, nothing else.</summary>

@@ -17,6 +17,11 @@ public class CardWidthConverter : IMultiValueConverter
     private const double FallbackWidth = 320;
     private const double AbsoluteMinimumWidth = 160;
 
+    /// <summary>
+    /// values: [0] panel width, [1] text size, [2] skin, [3] configured columns, [4] column-flow.
+    /// Text-sized skins get a width from <see cref="TextSizedWidth"/>; other skins get the board
+    /// split into the configured number of columns, capped to however many readable-width cards fit.
+    /// </summary>
     public object Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture)
     {
         var panelWidth = values.Count > 0 && values[0] is double w ? w : 0;
@@ -54,7 +59,7 @@ public class CardWidthConverter : IMultiValueConverter
     public const double CleanSquareMargin = CardMargin;
 
     /// <summary>
-    /// Density pass (the owner, 2026-10-02 "Tighten it up", then "apply this same rules to each"):
+    /// Density rule:
     /// the skins whose card is sized from the TEXT SIZE, with the readable width of each in em
     /// of the item size. About 10.5 em keeps "Chicken Tenders" on one line beside the qty column;
     /// a skin with a wider fixed gutter (a state box) needs a little more. The COLUMNS setting is

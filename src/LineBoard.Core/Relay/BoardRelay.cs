@@ -144,7 +144,7 @@ public sealed class BoardRelay : IBoardRelay
                 message.SetLength(0);
             }
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { }   // normal shutdown / Stop()
         catch (WebSocketException) { }          // browser tab closed / network dropped
         catch (Exception ex) { DiagnosticsLog.Info("relay", $"client error (ignored): {ex.Message}"); }
         finally
@@ -337,7 +337,7 @@ public sealed class BoardRelay : IBoardRelay
         catch { /* gone already */ }
         _ = Task.Delay(TimeSpan.FromSeconds(2)).ContinueWith(_ =>
         {
-            try { if (client.Socket.State != WebSocketState.Closed) client.Socket.Abort(); } catch { }
+            try { if (client.Socket.State != WebSocketState.Closed) client.Socket.Abort(); } catch { } // best-effort cleanup of a socket that may be gone
         });
     }
 
@@ -352,14 +352,14 @@ public sealed class BoardRelay : IBoardRelay
             }
         }
         catch { /* already gone */ }
-        try { if (socket.State != WebSocketState.Closed) socket.Abort(); } catch { }
+        try { if (socket.State != WebSocketState.Closed) socket.Abort(); } catch { } // best-effort cleanup of a socket that may be gone
     }
 
     public void Stop()
     {
-        try { _loopCts?.Cancel(); } catch { }
+        try { _loopCts?.Cancel(); } catch { } // the CTS may already be disposed
         Client[] clients;
         lock (_gate) clients = _clients.ToArray();
-        foreach (var c in clients) { try { c.Socket.Abort(); } catch { } }
+        foreach (var c in clients) { try { c.Socket.Abort(); } catch { /* socket already gone */ } }
     }
 }

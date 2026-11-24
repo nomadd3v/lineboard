@@ -45,11 +45,11 @@
 
   <!-- Completion states -->
   <SolidColorBrush x:Key="KdsDone">#00A25B</SolidColorBrush>
-  <!-- Polish pass (2026-10-15): done dish green #00A25B was 3.3:1 on white and a done modifier
-       (0.5 opacity red) 2.7:1. Dish: deeper green 6.2:1. Modifier: slate + strike, 5.8:1. -->
+  <!-- A done dish uses a deeper green (6.2:1 on white; the base #00A25B is 3.3:1) and a done
+       modifier is slate + strike (5.8:1; a 0.5-opacity red is 2.7:1). -->
   <SolidColorBrush x:Key="KdsDoneItem">#00703C</SolidColorBrush>
   <SolidColorBrush x:Key="KdsDoneLine">#5F6670</SolidColorBrush>
-  <!-- Polish pass (2026-10-15): an open allergy line sits on yellow; modifier text on it is 6.3:1 or better. -->
+  <!-- An open allergy line sits on yellow; modifier text on it is 6.3:1 or better. -->
   <SolidColorBrush x:Key="KdsAllergen">#FFE14D</SolidColorBrush>
   <SolidColorBrush x:Key="KdsDoneText">#FFFFFF</SolidColorBrush>
   <SolidColorBrush x:Key="KdsVerified">#00A25B</SolidColorBrush>
@@ -69,10 +69,10 @@
   <SolidColorBrush x:Key="KdsAgeFlash">#FFD84A</SolidColorBrush>
   <SolidColorBrush x:Key="KdsAgeFlashText">#111111</SolidColorBrush>
   <SolidColorBrush x:Key="KdsStatusText">#FFFFFF</SolidColorBrush>
-  <!-- Polish pass (2026-10-15): white on the amber bands was 2.2:1 (warning) / 3.1:1 (rush). -->
+  <!-- White on the amber bands is only 2.2:1 (warning) / 3.1:1 (rush), so they take dark text. -->
   <SolidColorBrush x:Key="KdsStatusTextOnAmber">#111111</SolidColorBrush>
   <SolidColorBrush x:Key="KdsInProgress">#C8102E</SolidColorBrush>
-  <!-- Polish pass (2026-10-15): yellow, not the overdue red - a red ring vanished against a red band. -->
+  <!-- yellow, not the overdue red - a red ring vanished against a red band. -->
   <SolidColorBrush x:Key="KdsSelected">#FFD21F</SolidColorBrush>
   <!-- Inner line of the two-tone selection ring: whichever of the pair contrasts with what the ring crosses. -->
   <SolidColorBrush x:Key="KdsSelectedInner">#000000</SolidColorBrush>

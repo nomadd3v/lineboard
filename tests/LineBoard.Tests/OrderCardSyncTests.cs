@@ -208,7 +208,7 @@ public class OrderCardSyncTests
     // A ticket whose lines were all filtered out (or a header-only test print) renders a card
     // with zero items. The AllLines* guards require Items.Count > 0, so without the explicit
     // empty case CanBumpOrder is false forever and a touch-only skin's footer button — the only
-    // way to clear that card — stays disabled. Live board, 2026-08-26.
+    // way to clear that card — stays disabled.
 
     [Fact]
     public void CanBumpOrder_ItemLessOrder_IsBumpable()
@@ -221,7 +221,7 @@ public class OrderCardSyncTests
     }
 
     // RequireAllItemsToBump gates the expo workflow. OFF (the default) one tap clears the ticket;
-    // ON every item must be checked first. the owner, 2026-08-26.
+    // ON every item must be checked first.
 
     [Fact]
     public void CanBumpOrder_OrderWithIncompleteItem_IsNotBumpable_WhenAllItemsRequired()

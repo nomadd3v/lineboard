@@ -7,7 +7,7 @@ public enum AdminPinResult { Ok, WrongCurrentPin, InvalidPin, NoPinSet, LockedOu
 /// <summary>
 /// The rules for the two PINs, applied to <see cref="KdsSettings"/> (callers persist).
 ///
-/// BOARD PIN (the owner: "Pin is changeable in settings by anyone"): the kiosk is physically
+/// BOARD PIN: the kiosk is physically
 /// trusted, so anyone at it can set, change or clear the board PIN without the old one.
 ///
 /// ADMIN PIN (guards the LAN settings page on port 8080): separate from the board PIN. The first

@@ -8,7 +8,7 @@ using LineBoard.Core.ViewModels;
 namespace LineBoard.Tests;
 
 /// <summary>
-/// One-shot prods (the owner's spike): the timer pop and the age flash must each fire EXACTLY once per
+/// One-shot prods: the timer pop and the age flash must each fire EXACTLY once per
 /// event - not on every 1s refresh, not when a card is built already past the boundary (app start,
 /// snapshot restore, recall), not when Settings recolour the band - and both may land on one tick.
 /// </summary>

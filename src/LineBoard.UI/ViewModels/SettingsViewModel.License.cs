@@ -3,9 +3,9 @@ using LineBoard.Core.Licensing;
 namespace LineBoard.UI.ViewModels;
 
 /// <summary>
-/// LICENSE card on Settings > PRINTER (2026-10-18): read-only, so a tech can read this device's
+/// LICENSE card on Settings > PRINTER: read-only, so a tech can read this device's
 /// machine ID off a TV with a remote and get a licence issued against it. Installing a licence
-/// happens on the LAN settings page (paste), never here - there is no keyboard on a Fire TV.
+/// happens on the LAN settings page (paste), never here - there is no keyboard on a TV box.
 /// Read once when Settings opens (a new SettingsViewModel per open).
 /// </summary>
 public partial class SettingsViewModel
@@ -21,7 +21,7 @@ public partial class SettingsViewModel
         if (license is null) return;
         LicenseStatus s;
         try { s = license.Status; }
-        catch { return; }
+        catch { return; } // license read failed: leave the card hidden
         HasLicenseInfo = true;
         LicenseStateText = s.StateText;
         var parts = new List<string>();
@@ -50,6 +50,6 @@ public partial class SettingsViewModel
             s.Connect("10.255.255.255", 9);
             return (s.LocalEndPoint as System.Net.IPEndPoint)?.Address.ToString() is { } a && a != "0.0.0.0" ? a : null;
         }
-        catch { return null; }
+        catch { return null; } // no route / no network: no LAN address to show
     }
 }

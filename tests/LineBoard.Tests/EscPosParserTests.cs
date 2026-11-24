@@ -88,7 +88,7 @@ public class EscPosParserTests
         Assert.Null(EscPosParser.Parse(data));
     }
 
-    // ── Regression guards for the standard-header pre-scan (audit, 2026-08-26) ──────────
+    // ── Regression guards for the standard-header pre-scan ──────────
 
     [Fact]
     public void Parse_ServerPrefixedBodyLine_IsKeptNotSwallowed()
@@ -138,7 +138,7 @@ public class EscPosParserTests
         Assert.Equal("Jane", order.ServerName);
     }
 
-    // ── STANDARD POS ticket (stock KDS printer template, kiosk 2026-08-25): header is
+    // ── STANDARD POS ticket (stock KDS printer template): header is
     // "Server: NAME", order number is the footer "Ticket: N". No "Order:" line at all.
 
     [Fact]
@@ -157,12 +157,12 @@ public class EscPosParserTests
         Assert.DoesNotContain("Server", order.Destination);
     }
 
-    // ── tablet, 2026-09-15/17: a VOID reprint must not become an empty card ─────
-    // Both fixtures are synthetic samples shaped like a kitchen-tablet print. The void ticket prints its
-    // only line as "VOIDED - 1  BREAKFAST PLATE" — no item rule matches it — yet it carries a
-    // valid "Ticket: 0" footer, so it used to land as a card with zero items. Worse, every
-    // ticket from this site prints "Ticket: 0", so that empty card then swallowed the next real
-    // order as a duplicate and the kitchen saw an item-less ticket where a live order should be.
+    // ── A VOID reprint must not become an empty card ─────
+    // Both fixtures are synthetic samples. The void ticket prints its only line as
+    // "VOIDED - 1  BREAKFAST PLATE" (no item rule matches it) yet carries a valid "Ticket: 0"
+    // footer. Accepting it would create a card with zero items; and when a POS reuses the same
+    // ticket number on every print, that empty card would be dedup-matched against the next real
+    // order and swallow it. The parser must reject the void ticket outright.
 
     [Fact]
     public void Parse_IndentVoidReprint_IsRejected()

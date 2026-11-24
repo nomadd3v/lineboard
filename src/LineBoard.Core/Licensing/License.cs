@@ -56,7 +56,7 @@ public static class LicenseCodec
     /// reads the fingerprint, to <c>Settings.Secure.ANDROID_ID</c> (or a persisted random install
     /// id when that is missing). The provider should cache its own answer. Null, or a provider
     /// returning null/empty, means "use the machine name", which is what Windows always does, so
-    /// every existing machine-bound Windows licence (kiosk's included) keeps verifying.
+    /// every existing machine-bound Windows licence (Windows kiosks included) keeps verifying.
     /// </summary>
     public static Func<string?>? DeviceIdProvider { get; set; }
 
@@ -65,7 +65,7 @@ public static class LicenseCodec
 
     /// <summary>
     /// A stable-per-install device id: 16 upper-case hex characters. Windows / Linux / macOS: a
-    /// hash of the machine name (unchanged since the first beta - existing licences depend on the
+    /// hash of the machine name (unchanged since the first release - existing licences depend on the
     /// exact formula). When <see cref="DeviceIdProvider"/> supplies an id (Android), a hash of that.
     /// </summary>
     public static string MachineFingerprint()

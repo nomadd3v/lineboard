@@ -6,7 +6,7 @@
              HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
 
   <!--
-    TICKET FORMAT TOOL, built into Settings (2026-10-05). It lives inside SettingsView, so it
+    TICKET FORMAT TOOL, built into Settings. It lives inside SettingsView, so it
     inherits that screen's tokens and control classes (card, card-title, hint, choice, step,
     readout, switch, footer, confirm) and the panel-mode mouse styles; only what is particular to
     the tool is styled here. The line list and preview sit in a fixed dark "printout" well, so

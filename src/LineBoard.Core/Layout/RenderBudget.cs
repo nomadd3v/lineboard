@@ -4,12 +4,12 @@ namespace LineBoard.Core.Layout;
 /// Low-end renderer budget, set per platform head (AndroidBootstrap); null = no extra cap
 /// (Windows/desktop keep the ticket cap only). When set, the queue renders at most this many
 /// screens of card columns, x2 for short cards stacking in a column, so a backed-up board on a
-/// low-end tablet / Fire TV builds about what is visible (2026-10-16 stress: 86 cards built for ~3
-/// visible on a Fire TV; stalls to 3.8 s, memory to 411 MB).
+/// low-end tablet / TV box builds about what is visible (without the cap, a stress run built 86
+/// cards for ~3 visible ones, stalling for up to 3.8 s and growing memory to ~411 MB).
 ///
 /// Lives here, not on KdsViewModel, on purpose: touching a KdsViewModel static from the Android
 /// bootstrap ran its static setup before Avalonia's Android dispatcher existed, and the board's
-/// 1 s DispatcherTimer then never fired (empty board, 2026-10-16).
+/// 1 s DispatcherTimer then never fired (empty board).
 /// </summary>
 public static class RenderBudget
 {
@@ -17,7 +17,7 @@ public static class RenderBudget
 
     /// <summary>
     /// Lean cards: the item list is one text block per line (see LeanItemBlock) instead of the skin's
-    /// per-modifier control tree. Set by the Android head: ~12x cheaper per new card on a Fire TV.
+    /// per-modifier control tree. Set by the Android head: ~12x cheaper per new card on a low-end TV box.
     /// </summary>
     public static bool LeanCards { get; set; }
 
@@ -32,9 +32,9 @@ public static class RenderBudget
     public static bool FlatCards { get; set; }
 
     /// <summary>
-    /// LEVER B (2026-10-17, Fire TV): a card that leaves the board (bump, delete, moved pane) is
+    /// Deferred teardown: a card that leaves the board (bump, delete, moved pane) is
     /// HIDDEN in place and torn down on an idle pass instead of removed from the collection
-    /// synchronously. Removing a lean card's container cost 50-110 ms on the TV - most of a
+    /// synchronously. Removing a lean card's container costs 50-110 ms on a low-end TV box - most of a
     /// bump's whole rebuild - all of it spent detaching ~26 controls. Off = remove at once.
     /// </summary>
     public static bool DeferTeardown { get; set; } = false;

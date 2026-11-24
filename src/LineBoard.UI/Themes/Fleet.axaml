@@ -1,7 +1,6 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <!-- FLEET (2026-10-17). The corporate-grade default demo look (the owner: "like a big fast-food chain ...
-       as if it were on a yacht or a cruise liner. strictly business. minimal and dedicated to the
-       purpose"). One neutral charcoal shell, white cards on a 6px radius with a 1px edge, one sans
+  <!-- FLEET. The corporate-grade default look: strictly business, minimal and dedicated to the
+       purpose. One neutral charcoal shell, white cards on a 6px radius with a 1px edge, one sans
        face, a tight type scale, and status carried by a thin top accent bar + the timer colour
        (green -> amber -> red) instead of a saturated full-width band. Rush is a small red badge,
        not an orange card. No gradients, no neon, no drop shadows. Rails are calm text tiles: the

@@ -26,16 +26,15 @@ public class KdsSettings
     /// <summary>
     /// How tickets pack the board. "Columns" fills top-to-bottom then starts a new column and
     /// the board pages SIDEWAYS - the layout every commercial KDS uses, because a cook reads
-    /// one column at a time. "Rows" wraps left-to-right and the board scrolls DOWN, which was
-    /// the only behaviour before 2026-09-23 (Charcoal aside) and is kept for boards whose
-    /// staff learned it.
+    /// one column at a time. "Rows" wraps left-to-right and the board scrolls DOWN, which is
+    /// the older layout and is kept for boards whose staff learned it.
     /// </summary>
     public string BoardFlow { get; set; } = "Columns";
 
     /// <summary>
-    /// What a ticket taller than the board does (the owner, 2026-10-05). "CarryOver" (the default)
+    /// What a ticket taller than the board does. "CarryOver" (the default)
     /// splits it into continuation cards in the next slots - "CONT'D 2/2" - so nothing on the
-    /// board ever scrolls inside a card. "Scroll" keeps the 2026-09-23 behaviour: the card stops
+    /// board ever scrolls inside a card. "Scroll" keeps the older behaviour: the card stops
     /// at the board edge and its item list scrolls. Anything unrecognised reads as CarryOver.
     /// </summary>
     public string LongTicketMode { get; set; } = "CarryOver";
@@ -49,7 +48,7 @@ public class KdsSettings
     public string ScreenBackgroundColor { get; set; } = "#000000";
     public int ColumnCount { get; set; } = 4;
     /// <summary>Named visual preset. Custom colours remain persisted alongside it.</summary>
-    public string ThemePreset { get; set; } = "Fleet";   // default skin since 2026-10-18 (was CleanSquare)
+    public string ThemePreset { get; set; } = "Fleet";   // default skin
     /// <summary>Touch deployments never require an attached keyboard for configuration.</summary>
     public bool TouchMode { get; set; } = true;
     /// <summary>Controls the meaning of a row tap in the two-stage prep workflow.</summary>
@@ -97,8 +96,7 @@ public class KdsSettings
     public bool ArrivalSoundEnabled { get; set; } = true;
 
     /// <summary>
-    /// ALLOW MINIMIZE (the owner, 2026-10-06: "kds needs a setting tick mark for allow to be
-    /// minimized"). OFF (default) is the kiosk: full screen, always on top, no way out but the
+    /// ALLOW MINIMIZE. OFF (default) is the kiosk: full screen, always on top, no way out but the
     /// service chord. ON keeps it full screen with no title bar but drops always-on-top, so
     /// Alt-Tab and the Windows key work, and the board shows a MINIMIZE button. Desktop only;
     /// Android and the browser board ignore it.
@@ -106,8 +104,7 @@ public class KdsSettings
     public bool AllowMinimize { get; set; } = false;
 
     /// <summary>
-    /// BOTTOM BUTTONS (the owner, 2026-10-16: "we may need a toggle that swaps the top row for some
-    /// big touch target buttons on bottom rail"). ON hides the skin's top rail entirely and
+    /// BOTTOM BUTTONS. ON hides the skin's top rail entirely and
     /// replaces the skin's bottom rail with one row of big touch tiles (BUMP / HOLD / RECALL /
     /// DELETED / SETTINGS) plus the open count. Every skin; default off keeps each skin's own rails.
     /// </summary>
@@ -126,7 +123,7 @@ public class KdsSettings
     public bool BrowserBoardEnabled { get; set; } = false;
 
     /// <summary>
-    /// The browser board asks for BOARD PIN before it loads (2026-10-05). ON by default. While
+    /// The browser board asks for BOARD PIN before it loads. ON by default. While
     /// required and unset, /board fails closed ("set a board PIN at the KDS"). Anyone at the kiosk
     /// may set, change, clear or un-require it - the kiosk is physically trusted.
     /// </summary>
@@ -171,12 +168,12 @@ public class KdsSettings
     /// <summary>
     /// When true a card can only be bumped once every item (and modifier) has been checked off —
     /// the expo-style workflow. Default FALSE: one tap on BUMP ORDER clears the ticket, which is
-    /// how most kitchens run and what a bump bar has always done (the owner, 2026-08-26).
+    /// how most kitchens run and what a bump bar has always done.
     /// </summary>
     public bool RequireAllItemsToBump { get; set; } = false;
 
     /// <summary>
-    /// ITEM-BY-ITEM BUMP (the owner, 2026-10-18). ON: the Bump Item key strikes the selected ticket's
+    /// ITEM-BY-ITEM BUMP. ON: the Bump Item key strikes the selected ticket's
     /// lines top-down, one per press, and striking the last open line completes the ticket at
     /// once (no extra confirm - Recall is the undo, and it brings the ticket back with that last
     /// line open again). Default FALSE: Bump Item strikes the focused line and the ticket stays

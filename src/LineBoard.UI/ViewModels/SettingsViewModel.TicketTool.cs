@@ -3,9 +3,7 @@ using LineBoard.Core.Services;
 
 namespace LineBoard.UI.ViewModels;
 
-// Ticket Format Tool, built in (2026-10-05, the owner: "i want the ticket tool built into the kds and
-// accessible from admin panel"). It used to be a separate exe that Settings could only launch
-// when it happened to sit beside the KDS, and the installer never shipped it. Now it opens over
+// Ticket Format Tool, built in. It opens over
 // Settings (PRINTER tab). Not a setting: it saves rules.json on its own SAVE, live, and nothing
 // here is part of the Settings SAVE / CANCEL or the unsaved-changes check (the members are
 // get-only or listed in NotSettings).

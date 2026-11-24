@@ -4,7 +4,7 @@ using LineBoard.Core.ViewModels;
 namespace LineBoard.Tests;
 
 /// <summary>
-/// Clean Square / Charcoal band title (polish pass 2026-10-15): a ticket with no destination
+/// Clean Square / Charcoal band title: a ticket with no destination
 /// used to show an empty coloured band.
 /// </summary>
 public class HeaderTitleTests

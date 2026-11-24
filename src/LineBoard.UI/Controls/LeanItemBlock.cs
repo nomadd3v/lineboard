@@ -9,8 +9,8 @@ namespace LineBoard.UI.Controls;
 
 /// <summary>
 /// One ticket line (item + its modifiers) as a single TextBlock of inline runs, for the lean card
-/// used on low-end heads (Fire TV / low-end tablet). The skin template renders the same line as ~5 controls
-/// per modifier (Button, Grid, TextBlock, two tick Paths); on a Fire TV each control costs ~2 ms to
+/// used on low-end heads (low-end Android TV box / low-end tablet). The skin template renders the same line as ~5 controls
+/// per modifier (Button, Grid, TextBlock, two tick Paths); on a low-end TV box each control costs ~2 ms to
 /// create and style, so a 6-item ticket took ~800 ms to appear. This block costs ~5 ms. Colours
 /// follow the Clean Square rules: item bold in ItemBrush, done lines slate + strikethrough + tick,
 /// modifiers in ModifierBrush (section dividers "--- x ---" in HeaderBrush), allergens bold on the
@@ -60,7 +60,7 @@ public class LeanItemBlock : TextBlock
 
     // Rebuilds are coalesced into the next measure: a line's Refresh() raises 5 events plus 4 per
     // modifier, and the template sets 8 properties while a card is built - rebuilding the runs on
-    // each one made a D-pad press cost 0.5-1.4 s on a Fire TV (one ticket, every part, every line).
+    // each one made a D-pad press cost 0.5-1.4 s on a low-end TV box (one ticket, every part, every line).
     private bool _dirty = true;
 
     private void MarkDirty()
@@ -105,8 +105,8 @@ public class LeanItemBlock : TextBlock
         });
         if (itemDone) inlines.Add(new Run("  ✓") { Foreground = itemBrush, FontWeight = FontWeight.Bold });
 
-        // LEVER E (2026-10-17, Fire TV): consecutive modifiers with the same look share ONE Run.
-        // Text shaping is per run, and a run cost ~3-5 ms on the TV; a 10-modifier item was 10+
+        // Consecutive modifiers with the same look share ONE Run.
+        // Text shaping is per run, and a run costs ~3-5 ms on a low-end TV box; a 10-modifier item was 10+
         // runs, so a long ticket's first measure was ~0.4 s. Most modifiers are plain, so this is
         // usually one run per item block.
         IBrush? runBrush = null; double runSize = 0; FontWeight runWeight = FontWeight.Normal; IBrush? runBg = null; bool runStrike = false;

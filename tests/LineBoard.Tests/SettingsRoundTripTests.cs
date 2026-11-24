@@ -202,7 +202,7 @@ public class SettingsRoundTripTests : IDisposable
         Assert.Equal(expected, vm.Section);
     }
 
-    // ── Colour fold opens by itself when a site has overridden the skin (the owner, 2026-10-02) ──
+    // ── Colour fold opens by itself when a site has overridden the skin ──
 
     [Fact]
     public void ColourFold_StartsOpen_OnlyWhenSavedColoursAreCustom()
@@ -233,7 +233,7 @@ public class SettingsRoundTripTests : IDisposable
         Assert.True(SettingsViewModel.IsCustomPalette("HybridExpo", "#FFFFFF", "#6038A0", "#F7F2E8", "#071321"));
     }
 
-    // Polish pass (2026-10-15): deeper modifier defaults, upgraded at read time, never written back.
+    // Deeper modifier defaults, upgraded at read time, never written back.
     [Fact]
     public void RetiredModifierDefault_RendersTheNewOne_AndIsNotCustom()
     {
@@ -250,7 +250,7 @@ public class SettingsRoundTripTests : IDisposable
         Assert.True(SettingsViewModel.IsCustomPalette("CleanSquare", "#101820", "#00AA00", "#F7F2E8", "#071321"));
     }
 
-    // CUSTOM TICKET COLOURS now repaints the card and board (2026-10-18), so "is this custom?" must
+    // CUSTOM TICKET COLOURS now repaints the card and board, so "is this custom?" must
     // never be true for an untouched box - factory or installer defaults included.
     [Fact]
     public void FactoryDefaults_AreNotCustom_OnAnySkin()

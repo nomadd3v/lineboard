@@ -5,8 +5,8 @@ using LineBoard.UI.ViewModels;
 namespace LineBoard.Tests;
 
 /// <summary>
-/// BOTTOM BUTTONS (the owner, 2026-10-16: "a toggle that swaps the top row for some big touch
-/// target buttons on bottom rail"). OFF is the default so every skin keeps its own rails.
+/// BOTTOM BUTTONS: a toggle that swaps the top row for large touch-target buttons on the bottom
+/// rail. OFF is the default so every skin keeps its own rails.
 /// </summary>
 public class BottomRailButtonsTests : IDisposable
 {
