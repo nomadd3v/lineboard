@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Headless screenshot harness. Renders the real MainWindow/MainView through Avalonia's
+    headless platform backed by Skia, so every skin can be captured to PNG on a build box
+    with no display attached (the build server has no X server).
+
+    Deliberately NOT in LineBoard.sln: it pulls Avalonia.Headless, which has no business in a
+    Windows/Android product build. Run it explicitly, from the repo root, with
+    "dotnet run" pointed at this project directory and an output directory as the argument.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>LineBoard.Shots</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\LineBoard.Core\LineBoard.Core.csproj" />
+    <ProjectReference Include="..\..\src\LineBoard.UI\LineBoard.UI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" Version="11.2.5" />
+    <PackageReference Include="Avalonia.Skia" Version="11.2.5" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" />
+  </ItemGroup>
+
+</Project>

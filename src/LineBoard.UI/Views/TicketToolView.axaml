@@ -1,0 +1,289 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:LineBoard.UI.Converters"
+             x:Class="LineBoard.UI.Views.TicketToolView"
+             x:CompileBindings="False"
+             HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+
+  <!--
+    TICKET FORMAT TOOL, built into Settings (2026-10-05). It lives inside SettingsView, so it
+    inherits that screen's tokens and control classes (card, card-title, hint, choice, step,
+    readout, switch, footer, confirm) and the panel-mode mouse styles; only what is particular to
+    the tool is styled here. The line list and preview sit in a fixed dark "printout" well, so
+    the line-kind colours read the same on light and dark skins.
+
+    Layout (TicketToolView.axaml.cs, ApplyLayout): wide (>= 1150 px) shows TICKETS | LINES over
+    PREVIEW | RULES at once; narrow (kiosk, 1024) keeps RULES on the right and shows one of
+    TICKETS / LINES / PREVIEW on the left, picked by a tab row. Touch targets 56-64 px.
+  -->
+
+  <UserControl.Resources>
+    <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <Style Selector="TextBlock.mono">
+      <Setter Property="FontFamily" Value="Consolas,Menlo,DejaVu Sans Mono,Liberation Mono,monospace"/>
+      <Setter Property="FontSize" Value="15"/>
+    </Style>
+    <Style Selector="Border.well">
+      <Setter Property="Background" Value="#05090F"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsControlBorder}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="6"/>
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Margin" Value="0"/>
+      <Setter Property="Padding" Value="14,12"/>
+    </Style>
+    <Style Selector="ListBox">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Padding" Value="0"/>
+    </Style>
+    <Style Selector="ListBox.captures ListBoxItem">
+      <Setter Property="MinHeight" Value="60"/><Setter Property="Padding" Value="12,6"/>
+      <Setter Property="CornerRadius" Value="8"/><Setter Property="Margin" Value="0,2"/>
+      <Setter Property="Foreground" Value="{DynamicResource SettingsTextPrimary}"/>
+    </Style>
+    <Style Selector="ListBox.lines ListBoxItem">
+      <Setter Property="MinHeight" Value="44"/><Setter Property="Padding" Value="6,2"/>
+      <Setter Property="CornerRadius" Value="5"/>
+    </Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SettingsAccent}"/>
+    </Style>
+    <Style Selector="ListBox.captures ListBoxItem:selected">
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+    </Style>
+    <Style Selector=":is(UserControl).panel ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SettingsButtonSecondary}"/>
+    </Style>
+    <Style Selector="Button.tab.small">
+      <Setter Property="MinHeight" Value="56"/>
+    </Style>
+    <Style Selector="ToggleButton.switch">
+      <Setter Property="MinHeight" Value="60"/><Setter Property="Margin" Value="0,4"/>
+    </Style>
+    <Style Selector="Button.icon">
+      <Setter Property="Width" Value="56"/><Setter Property="Height" Value="56"/>
+      <Setter Property="Padding" Value="0"/><Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsControlBorder}"/>
+    </Style>
+  </UserControl.Styles>
+
+  <Border Background="{DynamicResource SettingsPanelBackground}">
+    <Grid RowDefinitions="Auto,*,Auto">
+
+      <!-- ── Header ─────────────────────────────────────────────────────────── -->
+      <Border Grid.Row="0" BorderBrush="{DynamicResource SettingsBorder}" BorderThickness="0,0,0,1" Padding="20,12">
+        <Grid ColumnDefinitions="*,Auto,Auto">
+          <StackPanel Spacing="4" VerticalAlignment="Center" Margin="0,0,12,0">
+            <TextBlock Text="TICKET FORMAT TOOL" Classes="heading" FontSize="24"/>
+            <TextBlock Classes="hint" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap">
+              <Run Text="{Binding RulesInUse}"/><Run Text=" - pick a ticket, tune the rules until the preview reads right, SAVE. Live from the next ticket."/>
+            </TextBlock>
+          </StackPanel>
+          <Button Grid.Column="1" Classes="choice" Margin="0,0,10,0" MinWidth="130" Padding="16,0" Content="REFRESH"
+                  VerticalAlignment="Center" Command="{Binding RefreshFilesCommand}"/>
+          <Button Grid.Column="2" Classes="choice" Margin="0" MinWidth="130" Padding="16,0" Content="CLOSE"
+                  VerticalAlignment="Center" Command="{Binding RequestCloseCommand}"/>
+        </Grid>
+      </Border>
+
+      <!-- ── Body ───────────────────────────────────────────────────────────── -->
+      <Grid Grid.Row="1" Name="Body" Margin="16,12" ColumnDefinitions="260,12,*,12,340" RowDefinitions="Auto,*,12,Auto">
+
+        <!-- Narrow only: which left pane shows -->
+        <UniformGrid Name="PaneTabs" Grid.Row="0" Grid.Column="0" Columns="3" Margin="0,0,0,8" IsVisible="False">
+          <Button Classes="tab small" Classes.on="{Binding IsTicketsPane}" Content="TICKETS" Command="{Binding SelectPaneCommand}" CommandParameter="TICKETS"/>
+          <Button Classes="tab small" Classes.on="{Binding IsLinesPane}"   Content="LINES"   Command="{Binding SelectPaneCommand}" CommandParameter="LINES"/>
+          <Button Classes="tab small" Classes.on="{Binding IsPreviewPane}" Content="PREVIEW" Command="{Binding SelectPaneCommand}" CommandParameter="PREVIEW"/>
+        </UniformGrid>
+
+        <!-- Captured tickets -->
+        <Border Name="CapturesPane" Grid.Row="1" Grid.RowSpan="3" Grid.Column="0" Classes="card">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,8">
+              <TextBlock Text="CAPTURED TICKETS" Classes="card-title"/>
+              <TextBlock Text="Newest first. Tap one to decode it." Classes="hint"/>
+            </StackPanel>
+            <TextBlock DockPanel.Dock="Top" Classes="hint" IsVisible="{Binding HasNoCaptures}"
+                       Text="None yet. Every ticket the POS prints to this KDS is kept here (the newest 200)."/>
+            <ListBox Classes="captures" ItemsSource="{Binding CaptureFiles}" SelectedItem="{Binding SelectedFile}">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding WhenDisplay}" FontSize="16" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding Name}" FontSize="12" Opacity="0.7" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </Border>
+
+        <!-- Decoded lines: what the parser did with each one -->
+        <Border Name="LinesPane" Grid.Row="1" Grid.Column="2" Classes="card">
+          <DockPanel>
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+              <StackPanel Spacing="4" VerticalAlignment="Center" Margin="0,0,12,0">
+                <TextBlock Text="RAW TICKET, LINE BY LINE" Classes="card-title"/>
+                <TextBlock Text="Labelled with what the parser does. Tap a line that should never show, then STRIP LINE. Tap a stripped line to undo." Classes="hint"/>
+              </StackPanel>
+              <Button Grid.Column="1" Classes="choice" Margin="0" MinWidth="150" Padding="16,0" Content="{Binding StripButtonText}"
+                      Command="{Binding StripSelectedLineCommand}"/>
+            </Grid>
+            <Border Classes="well">
+              <ListBox Classes="lines" ItemsSource="{Binding Lines}" SelectedItem="{Binding SelectedLine}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Grid ColumnDefinitions="30,6,104,8,*">
+                      <TextBlock Grid.Column="0" Text="{Binding Index}" Classes="mono" FontSize="12"
+                                 Foreground="#5F6973" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                      <Border Grid.Column="2" Background="#0E2233" CornerRadius="4" Padding="6,3" VerticalAlignment="Center"
+                              IsVisible="{Binding Kind, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{Binding Kind}" Foreground="{Binding KindBrush}" FontSize="12"
+                                   FontWeight="Bold" LetterSpacing="0.6" HorizontalAlignment="Center"/>
+                      </Border>
+                      <TextBlock Grid.Column="4" Text="{Binding RawText}" Foreground="{Binding KindBrush}"
+                                 Classes="mono" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                 VerticalAlignment="Center"/>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Border>
+          </DockPanel>
+        </Border>
+
+        <!-- Parsed preview: what the board would show with these rules -->
+        <Border Name="PreviewPane" Grid.Row="3" Grid.Column="2" Classes="card" Height="210">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,8">
+              <TextBlock Text="PARSED PREVIEW - WHAT THE BOARD SHOWS" Classes="card-title"/>
+            </StackPanel>
+            <Border Classes="well" Padding="12,8">
+              <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                <TextBlock Text="{Binding PreviewText}" Classes="mono" Foreground="#FFFDF5" TextWrapping="Wrap"/>
+              </ScrollViewer>
+            </Border>
+          </DockPanel>
+        </Border>
+
+        <!-- Rules -->
+        <ScrollViewer Name="RulesPane" Grid.Row="0" Grid.RowSpan="4" Grid.Column="4" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="12">
+            <Border Classes="card">
+              <StackPanel Spacing="6">
+                <TextBlock Text="RULES" Classes="card-title"/>
+                <StackPanel Spacing="8" Margin="0,4">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="Modifier indent" Classes="label"/>
+                    <TextBlock Text="Spaces in front of a line under a dish that make it a modifier." Classes="hint"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal">
+                    <RepeatButton Classes="step left" Width="56" Command="{Binding NudgeIndentCommand}" CommandParameter="-1">
+                      <Path Classes="sign minus"/>
+                    </RepeatButton>
+                    <Border Classes="readout" Width="60">
+                      <TextBlock Text="{Binding ModifierIndent}" Classes="value" FontSize="24"/>
+                    </Border>
+                    <RepeatButton Classes="step right" Width="56" Command="{Binding NudgeIndentCommand}" CommandParameter="1">
+                      <Path Classes="sign plus"/>
+                    </RepeatButton>
+                    <TextBlock Text="spaces" Classes="hint" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                  </StackPanel>
+                </StackPanel>
+                <ToggleButton Classes="switch" Content="Strip prices (· $2.50)" IsChecked="{Binding StripPrices}"/>
+                <ToggleButton Classes="switch" Content="Keep --- Whole --- headers" IsChecked="{Binding KeepSectionHeaders}"/>
+                <ToggleButton Classes="switch" Content="Skip ===== lines" IsChecked="{Binding SkipEqualsLines}"/>
+                <ToggleButton Classes="switch" Content="Skip ----- lines" IsChecked="{Binding SkipSeparatorDashes}"/>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+              <StackPanel Spacing="6">
+                <TextBlock Text="STRIPPED LINES" Classes="card-title"/>
+                <TextBlock Text="A ticket line exactly matching one of these is dropped. Remove one to let it back in." Classes="hint"/>
+                <TextBlock Text="None yet." Classes="hint" IsVisible="{Binding HasNoStrips}"/>
+                <ItemsControl ItemsSource="{Binding CustomStrips}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid ColumnDefinitions="*,8,Auto" MinHeight="60">
+                        <TextBlock Grid.Column="0" Text="{Binding}" Classes="mono" VerticalAlignment="Center"
+                                   Foreground="#C58AF9" TextTrimming="CharacterEllipsis"/>
+                        <Button Grid.Column="2" Classes="icon" ToolTip.Tip="Let this line back in"
+                                Command="{Binding $parent[ItemsControl].DataContext.RemoveCustomStripCommand}"
+                                CommandParameter="{Binding}">
+                          <Path Classes="close-x"/>
+                        </Button>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+
+            <TextBlock Classes="hint" TextWrapping="Wrap">
+              <Run Text="Saved to "/><Run Text="{Binding RulesPathDisplay}"/><Run Text=". Also on the LAN settings page: /tickets."/>
+            </TextBlock>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+
+      <!-- ── Footer: status + actions; confirm strips replace it ─────────────── -->
+      <Border Grid.Row="2" BorderBrush="{DynamicResource SettingsBorder}" BorderThickness="0,1,0,0" Padding="20,12">
+        <Panel>
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto"
+                IsVisible="{Binding !ConfirmingClose}">
+            <Button Grid.Column="0" Classes="footer reset" MinWidth="170" Margin="0,0,12,0" Padding="16,0"
+                    Content="BUILT-IN RULES" Command="{Binding AskDefaultsCommand}"
+                    IsVisible="{Binding !ConfirmingDefaults}"/>
+            <Grid Grid.Column="1" Margin="0,0,12,0" VerticalAlignment="Center" IsVisible="{Binding !ConfirmingDefaults}">
+              <TextBlock Text="{Binding FooterMessage}" Classes="label" FontSize="15" TextWrapping="Wrap"
+                         Foreground="{DynamicResource SettingsSuccess}" IsVisible="{Binding FooterIsGood}"/>
+              <TextBlock Text="{Binding FooterMessage}" Classes="label" FontSize="15" TextWrapping="Wrap"
+                         Foreground="{DynamicResource SettingsTextMuted}" IsVisible="{Binding !FooterIsGood}"/>
+            </Grid>
+            <Border Grid.Column="0" Grid.ColumnSpan="2" Classes="confirm" Margin="0,0,12,0" IsVisible="{Binding ConfirmingDefaults}">
+              <Grid ColumnDefinitions="*,Auto,Auto">
+                <TextBlock Classes="label" FontSize="15" TextWrapping="Wrap" Margin="0,0,10,0"
+                           Text="Load the built-in rules? Nothing changes until SAVE."/>
+                <Button Grid.Column="1" Classes="footer" FontSize="16" MinWidth="110" Margin="0,0,8,0" Content="NO"
+                        Background="{DynamicResource SettingsButtonSecondary}" BorderBrush="{DynamicResource SettingsControlBorder}"
+                        Command="{Binding CancelDefaultsCommand}"/>
+                <Button Grid.Column="2" Classes="footer danger" FontSize="16" MinWidth="110" Content="LOAD"
+                        Command="{Binding ConfirmDefaultsCommand}"/>
+              </Grid>
+            </Border>
+            <Button Grid.Column="2" Classes="footer" MinWidth="150" Margin="0,0,12,0" Padding="16,0" Content="UNDO EDITS"
+                    Background="{DynamicResource SettingsButtonSecondary}" BorderBrush="{DynamicResource SettingsControlBorder}"
+                    Command="{Binding RevertCommand}"/>
+            <Button Grid.Column="3" Classes="footer" MinWidth="220" Padding="16,0" Content="SAVE - LIVE NOW"
+                    Background="{DynamicResource SettingsAccent}" BorderBrush="{DynamicResource SettingsAccentBorder}"
+                    Command="{Binding SaveCommand}"/>
+          </Grid>
+          <Border Classes="confirm" IsVisible="{Binding ConfirmingClose}">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+              <TextBlock Classes="label" Margin="0,0,16,0" TextWrapping="Wrap" VerticalAlignment="Center"
+                         Text="These rule changes are not saved. Close without saving them?"/>
+              <Button Grid.Column="1" Classes="footer" MinWidth="170" Margin="0,0,12,0" Content="KEEP EDITING"
+                      Background="{DynamicResource SettingsButtonSecondary}" BorderBrush="{DynamicResource SettingsControlBorder}"
+                      Command="{Binding KeepEditingCommand}"/>
+              <Button Grid.Column="2" Classes="footer danger" MinWidth="140" Margin="0,0,12,0" Content="DISCARD"
+                      Command="{Binding DiscardAndCloseCommand}"/>
+              <Button Grid.Column="3" Classes="footer" MinWidth="140" Content="SAVE"
+                      Background="{DynamicResource SettingsAccent}" BorderBrush="{DynamicResource SettingsAccentBorder}"
+                      Command="{Binding SaveAndCloseCommand}"/>
+            </Grid>
+          </Border>
+        </Panel>
+      </Border>
+    </Grid>
+  </Border>
+</UserControl>

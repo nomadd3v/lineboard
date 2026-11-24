@@ -1,0 +1,133 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LineBoard.UI.App"
+             RequestedThemeVariant="Dark">
+    <Application.Styles>
+        <FluentTheme />
+        <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
+
+        <!-- ── Chrome polish (2026-10-17): keep Fluent's templates, drop Fluent's LOOK ──────────
+             Fluent is a desktop theme: grey hover fills, an accent-blue focus ring, 16px scrollbars
+             with arrow buttons. On a touch KDS a hover state sticks after every tap and none of
+             those colours come from the skin. These are app-wide defaults; every view and skin
+             style is declared later and still overrides them. -->
+
+        <!-- Focus adorner: never the stock dotted rectangle. The TV remote's amber ring is set in
+             SettingsView (later), so it still wins there. -->
+        <Style Selector=":is(Control)">
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+        </Style>
+
+        <!-- Buttons: hover keeps the button's own fill / border / text (no grey Fluent hover that
+             sticks on touch); press is one uniform dip, so feedback reads the same on every skin. -->
+        <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                         RepeatButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{Binding $parent[Button].Background}" />
+            <Setter Property="BorderBrush" Value="{Binding $parent[Button].BorderBrush}" />
+            <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}" />
+        </Style>
+        <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter,
+                         RepeatButton:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{Binding $parent[Button].Background}" />
+            <Setter Property="BorderBrush" Value="{Binding $parent[Button].BorderBrush}" />
+            <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}" />
+            <Setter Property="Opacity" Value="0.75" />
+        </Style>
+
+        <!-- Text inputs: the box keeps its own background on hover and focus; the focus ring is the
+             skin's accent border, never Fluent's system blue. -->
+        <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{Binding $parent[TextBox].Background}" />
+            <Setter Property="BorderBrush" Value="{Binding $parent[TextBox].BorderBrush}" />
+        </Style>
+        <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{Binding $parent[TextBox].Background}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SettingsAccentBorder}" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+
+        <!-- List rows: selection in the skin's accent, no hover fill. Ticket templates set their
+             own selected / hover rows later. -->
+        <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter,
+                         ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                         ListBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter,
+                         ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SettingsAccent}" />
+        </Style>
+
+        <!-- Scrollbars: a thin neutral thumb and nothing else - no track, no arrows, no 16px lane.
+             The collapsed Fluent bar drew a grey line under the ticket columns; this is the same
+             bar made to look intended, and it reads on a black board and a white Settings page. -->
+        <Style Selector="ScrollBar">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ScrollBar:vertical">
+            <Setter Property="Width" Value="8" />
+        </Style>
+        <Style Selector="ScrollBar:horizontal">
+            <Setter Property="Height" Value="8" />
+        </Style>
+        <Style Selector="ScrollBar /template/ Border#VerticalRoot, ScrollBar /template/ Border#HorizontalRoot">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ScrollBar /template/ Rectangle#TrackRect">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="ScrollBar /template/ RepeatButton">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="ScrollBar /template/ Thumb">
+            <Setter Property="Background" Value="#66808080" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="MinWidth" Value="4" />
+            <Setter Property="MinHeight" Value="4" />
+        </Style>
+        <Style Selector="ScrollBar:vertical /template/ Thumb">
+            <Setter Property="Width" Value="4" />
+            <Setter Property="Margin" Value="2,0" />
+        </Style>
+        <Style Selector="ScrollBar:horizontal /template/ Thumb">
+            <Setter Property="Height" Value="4" />
+            <Setter Property="Margin" Value="0,2" />
+        </Style>
+        <Style Selector="ScrollBar /template/ Thumb:pointerover, ScrollBar /template/ Thumb:pressed">
+            <Setter Property="Background" Value="#99808080" />
+        </Style>
+
+        <!-- Timers and counts: tabular figures so a ticking clock never re-flows the text beside it.
+             Monospace skins are unaffected; the proportional skins stop jittering. -->
+        <Style Selector="TextBlock.tabular">
+            <Setter Property="FontFeatures" Value="+tnum" />
+        </Style>
+    </Application.Styles>
+    <Application.Resources>
+        <!-- Fluent's own scrollbar resources, so the expanded (hover) bar matches the collapsed one. -->
+        <x:Double x:Key="ScrollBarSize">8</x:Double>
+        <SolidColorBrush x:Key="ScrollBarTrackFill">Transparent</SolidColorBrush>
+        <SolidColorBrush x:Key="ScrollBarTrackFillPointerOver">Transparent</SolidColorBrush>
+        <SolidColorBrush x:Key="ScrollBarTrackStroke">Transparent</SolidColorBrush>
+        <SolidColorBrush x:Key="ScrollBarTrackStrokePointerOver">Transparent</SolidColorBrush>
+        <SolidColorBrush x:Key="ScrollBarBackground">Transparent</SolidColorBrush>
+        <SolidColorBrush x:Key="ScrollBarBackgroundPointerOver">Transparent</SolidColorBrush>
+        <SolidColorBrush x:Key="ScrollBarBorderBrush">Transparent</SolidColorBrush>
+        <SolidColorBrush x:Key="ScrollBarPanningThumbBackground">#66808080</SolidColorBrush>
+        <SolidColorBrush x:Key="ScrollBarThumbFillPointerOver">#99808080</SolidColorBrush>
+        <SolidColorBrush x:Key="ScrollBarThumbFillPressed">#99808080</SolidColorBrush>
+        <SolidColorBrush x:Key="ScrollBarButtonBackground">Transparent</SolidColorBrush>
+        <SolidColorBrush x:Key="ScrollBarButtonBackgroundPointerOver">Transparent</SolidColorBrush>
+        <SolidColorBrush x:Key="ScrollBarButtonBackgroundPressed">Transparent</SolidColorBrush>
+        <SolidColorBrush x:Key="ScrollBarButtonArrowForeground">Transparent</SolidColorBrush>
+        <SolidColorBrush x:Key="ScrollBarButtonArrowForegroundPointerOver">Transparent</SolidColorBrush>
+        <SolidColorBrush x:Key="ScrollBarButtonArrowForegroundPressed">Transparent</SolidColorBrush>
+
+        <SolidColorBrush x:Key="ThemeMonoPreview">#030405</SolidColorBrush>
+        <SolidColorBrush x:Key="ThemeMonoPreviewText">#F4F6F8</SolidColorBrush>
+        <SolidColorBrush x:Key="ThemeWorkflowPreview">#071321</SolidColorBrush>
+        <SolidColorBrush x:Key="ThemeWorkflowPreviewText">#43B75F</SolidColorBrush>
+        <SolidColorBrush x:Key="ThemeFleetPreview">#1B1E23</SolidColorBrush>
+        <SolidColorBrush x:Key="ThemeFleetPreviewText">#E8EAED</SolidColorBrush>
+    </Application.Resources>
+</Application>

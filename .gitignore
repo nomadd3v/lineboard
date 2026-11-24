@@ -1,0 +1,36 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.nupkg
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local runtime data (captured tickets, logs, licences, settings)
+captures/
+*.log
+license.key
+*.key
+*.pem
+.env
+.env.*
+
+# Build / package output
+publish/
+out/
+*.exe
+*.msi
+*.apk
+*.aab
+*.zip
+
+# Python
+__pycache__/
+*.pyc

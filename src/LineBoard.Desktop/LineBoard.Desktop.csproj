@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>LineBoard.Desktop</RootNamespace>
+    <AssemblyName>LineBoard.Desktop</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LineBoard.Core\LineBoard.Core.csproj" />
+    <ProjectReference Include="..\LineBoard.UI\LineBoard.UI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.5" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
+  </ItemGroup>
+
+  <!-- ── Browser board (opt-in at runtime: Settings > PRINTER > BROWSER BOARD) ──────────────
+       Every publish of the Windows KDS also publishes src/LineBoard.Browser (Avalonia on
+       WebAssembly) and copies its wwwroot to wwwroot/board beside LineBoard.Desktop.exe, which is
+       where WebSettingsServer serves /board/ from. One command, one deployable folder:
+         dotnet publish src/LineBoard.Desktop -c Release -r win-x64 -self-contained true
+       The browser build needs the wasm-tools workload on the PUBLISHING machine (not the kiosk).
+       Without it, or to ship faster, skip it:  -p:SkipBrowserBoard=true
+       (the KDS then answers /board/ with "browser board is not installed on this KDS").
+       Exec rather than the MSBuild task: the task would hand this project's RuntimeIdentifier /
+       SelfContained to a browser-wasm build, and LineBoard.Browser is not in this restore graph. -->
+  <PropertyGroup>
+    <BrowserBoardProject>$(MSBuildThisFileDirectory)..\LineBoard.Browser\LineBoard.Browser.csproj</BrowserBoardProject>
+    <BrowserBoardOut>$(MSBuildThisFileDirectory)..\LineBoard.Browser\bin\$(Configuration)\net8.0-browser\publish\wwwroot</BrowserBoardOut>
+    <_BoardDotnet Condition="'$(DOTNET_HOST_PATH)' != ''">$(DOTNET_HOST_PATH)</_BoardDotnet>
+    <_BoardDotnet Condition="'$(_BoardDotnet)' == ''">dotnet</_BoardDotnet>
+  </PropertyGroup>
+
+  <Target Name="PublishBrowserBoard" AfterTargets="Publish" Condition="'$(SkipBrowserBoard)' != 'true'">
+    <!-- Fail SOFT: a box without wasm-tools must still produce a deployable KDS (the board is
+         default OFF). On failure nothing is copied, so stale output from an earlier browser
+         publish can never ship; the KDS then answers /board/ with "not installed".
+         The browser publish folder is wiped first: publish never deletes files a previous build
+         left (a dropped package's .wasm would otherwise ride along into wwwroot/board). -->
+    <RemoveDir Directories="$(BrowserBoardOut)" />
+    <Exec Command="&quot;$(_BoardDotnet)&quot; publish &quot;$(BrowserBoardProject)&quot; -c $(Configuration) -nologo"
+          ContinueOnError="true">
+      <Output TaskParameter="ExitCode" PropertyName="_BrowserBoardExit" />
+    </Exec>
+    <Warning Condition="'$(_BrowserBoardExit)' != '0'"
+             Text="Browser board NOT bundled (LineBoard.Browser publish failed - is the wasm-tools workload installed?). The KDS is fine; /board/ will report not installed." />
+    <!-- Globbed INSIDE the target, after the Exec: a glob at evaluation time would run before
+         the files exist and copy nothing. Only the .gz precompressed copies ship (the owner,
+         2026-10-05): every LAN tablet is a plain-HTTP origin, which never offers br, so the .br
+         copies were megabytes of deploy weight that only a localhost tunnel could use. -->
+    <ItemGroup Condition="'$(_BrowserBoardExit)' == '0'">
+      <_BrowserBoardFile Include="$(BrowserBoardOut)\**\*" Exclude="$(BrowserBoardOut)\**\*.br" />
+    </ItemGroup>
+    <RemoveDir Directories="$(PublishDir)wwwroot\board" />
+    <Copy Condition="'$(_BrowserBoardExit)' == '0'" SourceFiles="@(_BrowserBoardFile)"
+          DestinationFiles="@(_BrowserBoardFile->'$(PublishDir)wwwroot\board\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Message Condition="'$(_BrowserBoardExit)' == '0'" Importance="high" Text="Browser board: @(_BrowserBoardFile->Count()) files -> $(PublishDir)wwwroot\board" />
+  </Target>
+
+</Project>

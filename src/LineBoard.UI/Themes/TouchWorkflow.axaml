@@ -1,0 +1,30 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="avares://LineBoard.UI/Themes/HybridExpo.axaml" />
+  </ResourceDictionary.MergedDictionaries>
+  <FontFamily x:Key="KdsFontFamily">Arial</FontFamily>
+  <SolidColorBrush x:Key="KdsScreen">#050D18</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsTopRail">#050D18</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsBottomRail">#050D18</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsDone">#21863B</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsVerified">#2459D7</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsHold">#FFAC00</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRecall">#C36AF1</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsSelected">#2459D7</SolidColorBrush>
+  <!-- Inner line of the two-tone selection ring: whichever of the pair contrasts with what the ring crosses. -->
+  <SolidColorBrush x:Key="KdsSelectedInner">#FFFFFF</SolidColorBrush>
+  <SolidColorBrush x:Key="SettingsAccent">#2459D7</SolidColorBrush>
+  <SolidColorBrush x:Key="SettingsAccentBorder">#7AA2FF</SolidColorBrush>
+  <!-- Seat grouping header. Ranked above server name in the ticket hierarchy, so it is
+       deliberately its own key rather than reusing the modifier or section colour. -->
+  <SolidColorBrush x:Key="KdsSeat">#1D4ED8</SolidColorBrush>
+  <!-- Rail action tiles. Previously each tile was a near-black fill with a 2px SATURATED
+       border and matching text - amber, purple and green all shouting at once beneath cream
+       tickets. Four competing accents is not a hierarchy. Now: one primary action, three
+       restrained secondaries, every colour taken from this skin's own palette. -->
+  <SolidColorBrush x:Key="KdsRailTile">#101C2C</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRailTileBorder">#2B3D52</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRailPrimary">#2258D9</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRailPrimaryText">#FFFFFF</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRailIcon">#9FB2C4</SolidColorBrush>
+</ResourceDictionary>

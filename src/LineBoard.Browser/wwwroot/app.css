@@ -1,0 +1,11 @@
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #000; }
+#out { position: fixed; inset: 0; }
+#avalonia-splash {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: #000; color: #e6e6f0; font-family: system-ui, "Segoe UI", Arial, sans-serif;
+}
+#avalonia-splash .splash-text { font-size: 40px; font-weight: 700; text-align: center; letter-spacing: 2px; }
+#avalonia-splash .splash-text span { display: block; font-size: 16px; font-weight: 400; color: #8a8fa0; margin-top: 12px; letter-spacing: 0; }
+/* Avalonia adds .splash-close once the first frame is up. */
+#avalonia-splash.splash-close { opacity: 0; pointer-events: none; transition: opacity .3s; }
+.avalonia-container { position: absolute; inset: 0; }

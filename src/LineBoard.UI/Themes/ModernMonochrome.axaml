@@ -1,0 +1,44 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="avares://LineBoard.UI/Themes/GreenTerminal.axaml" />
+  </ResourceDictionary.MergedDictionaries>
+  <FontFamily x:Key="KdsFontFamily">Consolas</FontFamily>
+  <SolidColorBrush x:Key="KdsScreen">#020304</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsTopRail">#020304</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsSideRail">#050607</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsBottomRail">#020304</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRailBorder">#59616A</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsTopRailText">#F4F6F8</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRailText">#F4F6F8</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsPrimary">#F4F6F8</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsSecondary">#A6ADB5</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsMutedOnLight">#A6ADB5</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsOnline">#F4F6F8</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsCard">#050607</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsCardBorder">#59616A</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsCardText">#F4F6F8</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsAccent">#00D7E8</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsSelected">#00D7E8</SolidColorBrush>
+  <!-- Inner line of the two-tone selection ring: whichever of the pair contrasts with what the ring crosses. -->
+  <SolidColorBrush x:Key="KdsSelectedInner">#000000</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsMarked">#F4F6F8</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsModMark">#A6ADB5</SolidColorBrush>
+  <SolidColorBrush x:Key="SettingsPanelBackground">#090B0D</SolidColorBrush>
+  <SolidColorBrush x:Key="SettingsBorder">#59616A</SolidColorBrush>
+  <SolidColorBrush x:Key="SettingsTextPrimary">#F4F6F8</SolidColorBrush>
+  <SolidColorBrush x:Key="SettingsTextMuted">#A6ADB5</SolidColorBrush>
+  <SolidColorBrush x:Key="SettingsAccent">#006E78</SolidColorBrush>
+  <SolidColorBrush x:Key="SettingsAccentBorder">#00D7E8</SolidColorBrush>
+  <!-- Seat grouping header. Ranked above server name in the ticket hierarchy, so it is
+       deliberately its own key rather than reusing the modifier or section colour. -->
+  <SolidColorBrush x:Key="KdsSeat">#4CC9F0</SolidColorBrush>
+  <!-- Rail action tiles. Previously each tile was a near-black fill with a 2px SATURATED
+       border and matching text - amber, purple and green all shouting at once beneath cream
+       tickets. Four competing accents is not a hierarchy. Now: one primary action, three
+       restrained secondaries, every colour taken from this skin's own palette. -->
+  <SolidColorBrush x:Key="KdsRailTile">#101314</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRailTileBorder">#2A3134</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRailPrimary">#1F4C63</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRailPrimaryText">#EAF6FA</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRailIcon">#7C8C93</SolidColorBrush>
+</ResourceDictionary>

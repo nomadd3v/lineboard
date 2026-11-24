@@ -1,0 +1,159 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Charcoal. A reference-photo skin: charcoal
+       board, white tickets, a solid BLACK header band carrying table / elapsed / ticket # /
+       server, a bold red FIRE-or-HOLD status line under it, hairline course rules, a
+       right-aligned seat tag column, red modifier text and green for a fired line.
+       Rides DarkKitchen's rail layout via IsDarkFamily (like Clean Square) so it gets the
+       top rail and the ALL DAY footer rail. Key-for-key identical to CleanSquare.axaml —
+       a skin is a COMPLETE palette, every visible surface resolves through these keys. -->
+
+
+  <FontFamily x:Key="KdsFontFamily">Segoe UI</FontFamily>
+  <x:Double x:Key="KdsStatusFontSize">17</x:Double>
+  <x:Double x:Key="KdsMetaFontSize">17</x:Double>
+  <x:Double x:Key="KdsClockFontSize">46</x:Double>
+  <FontWeight x:Key="KdsItemWeight">Bold</FontWeight>
+
+  <!-- Shell: window, rails, brand -->
+  <SolidColorBrush x:Key="KdsScreen">#2B2B2B</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsTopRail">#1C1C1C</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsSideRail">#1C1C1C</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsBottomRail">#1C1C1C</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRailBorder">#3A3A3A</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsTopRailText">#FFFFFF</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRailText">#FFFFFF</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsPrimary">#FFFFFF</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsSecondary">#A0A0A0</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsMutedOnLight">#6E6E6E</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsOnline">#00A25B</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRole">#C8102E</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRoleText">#FFFFFF</SolidColorBrush>
+
+  <!-- Card: body, meta, footer, accent -->
+  <SolidColorBrush x:Key="KdsCard">#FFFFFF</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsCardBorder">#D8D8D8</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsCardMeta">#FFFFFF</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsCardFooter">#FFFFFF</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsCardText">#111111</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsAccent">#C8102E</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsItemBorder">#D8D8D8</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsStateBoxBorder">#C7CBD1</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsStateDoneBox">#00A25B</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsStateDoneCheck">#00A25B</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsStateVerifiedBox">#00A25B</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsStateVerifiedCheck">#00A25B</SolidColorBrush>
+
+  <!-- Completion states -->
+  <SolidColorBrush x:Key="KdsDone">#00A25B</SolidColorBrush>
+  <!-- Polish pass (2026-10-15): done dish green #00A25B was 3.3:1 on white and a done modifier
+       (0.5 opacity red) 2.7:1. Dish: deeper green 6.2:1. Modifier: slate + strike, 5.8:1. -->
+  <SolidColorBrush x:Key="KdsDoneItem">#00703C</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsDoneLine">#5F6670</SolidColorBrush>
+  <!-- Polish pass (2026-10-15): an open allergy line sits on yellow; modifier text on it is 6.3:1 or better. -->
+  <SolidColorBrush x:Key="KdsAllergen">#FFE14D</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsDoneText">#FFFFFF</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsVerified">#00A25B</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRemakeA">#FF2BD6</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRemakeB">#00E5FF</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRemakeC">#FFF200</SolidColorBrush>
+
+  <!-- Ticket status band. The reference keeps the normal band flat BLACK and spends colour only on
+       urgency, so a busy board reads as one calm grid until something is actually late. -->
+  <SolidColorBrush x:Key="KdsStatusNormal">#111111</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsStatusRush">#E8720C</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsStatusWarning">#E8A33D</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsStatusOverdue">#C8102E</SolidColorBrush>
+  <!-- One-shot prods (TicketProds): the clock pops to this accent every N seconds; the band
+       flashes KdsAgeFlash with KdsAgeFlashText text when a ticket ages into the next colour. -->
+  <SolidColorBrush x:Key="KdsTimerPopAccent">#F2B01E</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsAgeFlash">#FFD84A</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsAgeFlashText">#111111</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsStatusText">#FFFFFF</SolidColorBrush>
+  <!-- Polish pass (2026-10-15): white on the amber bands was 2.2:1 (warning) / 3.1:1 (rush). -->
+  <SolidColorBrush x:Key="KdsStatusTextOnAmber">#111111</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsInProgress">#C8102E</SolidColorBrush>
+  <!-- Polish pass (2026-10-15): yellow, not the overdue red - a red ring vanished against a red band. -->
+  <SolidColorBrush x:Key="KdsSelected">#FFD21F</SolidColorBrush>
+  <!-- Inner line of the two-tone selection ring: whichever of the pair contrasts with what the ring crosses. -->
+  <SolidColorBrush x:Key="KdsSelectedInner">#000000</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsMarked">#F2994A</SolidColorBrush>
+
+  <!-- Touch feedback: row focus, hover, press -->
+  <SolidColorBrush x:Key="KdsRowFocus">#FDECEE</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRowHover">#F7F7F8</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsPressed">#F0F0F0</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRailPressed">#4A4A4A</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsCardPressed">#F7F7F8</SolidColorBrush>
+
+  <!-- Rail action tiles -->
+  <SolidColorBrush x:Key="KdsHold">#F2994A</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRecall">#8B5CF6</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsAction">#3A3A3A</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsBumpText">#FFFFFF</SolidColorBrush>
+
+  <!-- Modal scrim, trash/dialog surface -->
+  <SolidColorBrush x:Key="KdsScrim">#CC000000</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsOverlay">#FFFFFF</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsOverlayBorder">#ECECEC</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsOverlayText">#111111</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsOverlayRow">#F7F7F8</SolidColorBrush>
+
+  <!-- Licence alert -->
+  <SolidColorBrush x:Key="KdsAlert">#C8102E</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsAlertBorder">#B32436</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsAlertText">#FFFFFF</SolidColorBrush>
+
+  <!-- Settings overlay -->
+  <SolidColorBrush x:Key="SettingsPanelBackground">#FFFFFF</SolidColorBrush>
+  <SolidColorBrush x:Key="SettingsBorder">#ECECEC</SolidColorBrush>
+  <SolidColorBrush x:Key="SettingsTextPrimary">#111111</SolidColorBrush>
+  <SolidColorBrush x:Key="SettingsTextMuted">#666666</SolidColorBrush>
+  <SolidColorBrush x:Key="SettingsAccent">#FDECEE</SolidColorBrush>
+  <SolidColorBrush x:Key="SettingsAccentBorder">#C8102E</SolidColorBrush>
+  <SolidColorBrush x:Key="SettingsControlBackground">#F7F7F8</SolidColorBrush>
+  <SolidColorBrush x:Key="SettingsControlBorder">#DADFE3</SolidColorBrush>
+  <SolidColorBrush x:Key="SettingsButtonSecondary">#F0F0F0</SolidColorBrush>
+  <SolidColorBrush x:Key="SettingsSuccess">#00834A</SolidColorBrush>
+  <SolidColorBrush x:Key="SettingsError">#C8102E</SolidColorBrush>
+
+  <!-- Theme picker swatches. These preview fixed skins, so they are deliberately the
+       same in every dictionary. -->
+  <SolidColorBrush x:Key="ThemeLightPreview">#F1E9D5</SolidColorBrush>
+  <SolidColorBrush x:Key="ThemeLightPreviewText">#16120F</SolidColorBrush>
+  <SolidColorBrush x:Key="ThemeDarkPreview">#171C22</SolidColorBrush>
+  <SolidColorBrush x:Key="ThemeDarkPreviewText">#F8FAFC</SolidColorBrush>
+  <SolidColorBrush x:Key="ThemeContrastPreview">#050505</SolidColorBrush>
+  <SolidColorBrush x:Key="ThemeContrastPreviewText">#F4A51C</SolidColorBrush>
+  <SolidColorBrush x:Key="ThemeGreenPreview">#06120B</SolidColorBrush>
+  <SolidColorBrush x:Key="ThemeGreenPreviewText">#78E89F</SolidColorBrush>
+  <SolidColorBrush x:Key="ThemeHybridPreview">#020D19</SolidColorBrush>
+  <SolidColorBrush x:Key="ThemeHybridPreviewText">#FFFDF5</SolidColorBrush>
+  <SolidColorBrush x:Key="ThemeCharcoalPreview">#1C1C1C</SolidColorBrush>
+  <SolidColorBrush x:Key="ThemeCharcoalPreviewText">#FF4D5E</SolidColorBrush>
+  <SolidColorBrush x:Key="ThemeLiveOpsPreview">#0B0E12</SolidColorBrush>
+  <SolidColorBrush x:Key="ThemeLiveOpsPreviewText">#7EE787</SolidColorBrush>
+  <SolidColorBrush x:Key="ThemeCleanSquarePreview">#FFFFFF</SolidColorBrush>
+  <SolidColorBrush x:Key="ThemeCleanSquarePreviewText">#DC2232</SolidColorBrush>
+
+  <!-- Modifier gutter mark. Unused by this skin's own card (The reference prints modifiers as plain
+       indented red text, no glyph), kept for shared-style resolution only. -->
+  <SolidColorBrush x:Key="KdsModMark">#6E6E6E</SolidColorBrush>
+  <!-- Seat grouping header. -->
+  <SolidColorBrush x:Key="KdsSeat">#6E6E6E</SolidColorBrush>
+  <!-- Rail action tiles -->
+  <SolidColorBrush x:Key="KdsRailTile">#3A3A3A</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRailTileBorder">#3A3A3A</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRailPrimary">#C8102E</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRailPrimaryText">#FFFFFF</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsRailIcon">#6E6E6E</SolidColorBrush>
+  <!-- Live Ops tints: dark status-band / footer-pill fills behind the urgency and live-state
+       colours. Only the LiveOps card template renders these, but every full dictionary carries
+       them so a key never has to fall back to the previously loaded skin. -->
+  <SolidColorBrush x:Key="KdsTintNormal">#12233F</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsTintNormalText">#79B8FF</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsTintWarning">#33280F</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsTintOverdue">#331416</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsTintRush">#3A2410</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsTintPaid">#12332A</SolidColorBrush>
+  <SolidColorBrush x:Key="KdsTintPaidBorder">#1F6B4A</SolidColorBrush>
+</ResourceDictionary>

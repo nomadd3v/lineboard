@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <!-- The browser board: LineBoard.UI's MainView (same skins, same templates) on Avalonia's
+       WebAssembly backend, fed live from a Windows KDS through the board relay
+       (LineBoard.Core/Relay). It has no ticket source of its own.
+
+       Needs the wasm-tools workload (SkiaSharp/HarfBuzz are relinked natively):
+         dotnet workload install wasm-tools
+       Publish:  dotnet publish src/LineBoard.Browser -c Release
+       Output:   bin/Release/net8.0-browser/publish/wwwroot  (LineBoard.Desktop's publish copies it
+                 to wwwroot/board beside LineBoard.Desktop.exe). -->
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-browser</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>LineBoard.Browser</RootNamespace>
+    <AssemblyName>LineBoard.Browser</AssemblyName>
+    <!-- Board text is English; skip the ICU payload (~1.5 MB). -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LineBoard.Core\LineBoard.Core.csproj" />
+    <ProjectReference Include="..\LineBoard.UI\LineBoard.UI.csproj" />
+  </ItemGroup>
+
+  <!-- A browser has no system fonts Avalonia can use. The skins name Windows fonts, so ship
+       open metric-compatible stand-ins (subset to Latin + the symbols the board draws) and map
+       them in Program.cs: Segoe UI -> Selawik, Arial -> Liberation Sans, Consolas / Courier New
+       -> Liberation Mono, Bahnschrift -> Barlow Semi Condensed. Licences beside the fonts. -->
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\Fonts\*.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Browser" Version="11.2.5" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" />
+  </ItemGroup>
+
+</Project>

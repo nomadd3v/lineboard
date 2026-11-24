@@ -1,0 +1,1002 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:LineBoard.UI.Views"
+             xmlns:conv="clr-namespace:LineBoard.UI.Converters"
+             x:Class="LineBoard.UI.Views.SettingsView"
+             x:CompileBindings="False"
+             HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+
+  <!--
+    FULL-SCREEN, SECTIONED, TOUCH-FIRST SETTINGS  (design pass 2026-10-02,
+    docs/design-pass-2026-10-02/README.md).
+
+    Five sections - DISPLAY, BOARD, WORKFLOW, INPUT, PRINTER - each sized to fit one
+    1280x800 screen without scrolling (INPUT's eleven key rows and PRINTER's diagnostics are
+    the deliberate exceptions). Cards sit in a UniformGrid whose column count comes from the
+    view's own width (Cols: 2 on the 800-wide portrait tablet, 3 at 1280, 4 at 1920), so a
+    stepper is never squeezed into a 48px readout and a card never has to wrap its hint four
+    deep.
+
+    Spacing scale 4 / 8 / 12 / 16 / 24.  Type scale 28 heading, 17 tab + label + button,
+    14 card title + hint, 28 readout.  Every tappable thing is at least 64px tall, signs and
+    check marks are vector geometry (no font glyph can go missing on a tablet), and every
+    colour resolves through the active skin's Settings* / Theme*Preview resources.
+  -->
+
+  <UserControl.Resources>
+    <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <!-- TV remote (class set when TvRemote.Enabled): a bold amber ring on the D-pad-focused control,
+         readable across a kitchen. The adorner only draws for keyboard / D-pad focus. -->
+    <!-- TV remote key assignment: the row takes focus; OK arms the box (amber), one press assigns. -->
+    <Style Selector=":is(UserControl).tv-remote Border.keyrow"><Setter Property="Focusable" Value="True"/></Style>
+    <Style Selector=":is(UserControl).tv-remote TextBox.keybox"><Setter Property="Focusable" Value="False"/></Style>
+    <Style Selector=":is(UserControl).tv-remote TextBox.keybox.armed:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="#F59E0B"/>
+    </Style>
+    <Style Selector=":is(UserControl).tv-remote TextBox.keybox.armed:focus">
+      <Setter Property="Foreground" Value="#111"/>
+    </Style>
+    <Style Selector=":is(UserControl).tv-remote :is(Control)">
+      <Setter Property="FocusAdorner">
+        <FocusAdornerTemplate>
+          <Border BorderThickness="5" BorderBrush="#F59E0B" CornerRadius="8" />
+        </FocusAdornerTemplate>
+      </Setter>
+    </Style>
+    <!-- ── Type ───────────────────────────────────────────────────────────── -->
+    <Style Selector="TextBlock.heading">
+      <Setter Property="FontSize" Value="28"/><Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Foreground" Value="{DynamicResource SettingsTextPrimary}"/>
+    </Style>
+    <Style Selector="TextBlock.card-title">
+      <Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="LetterSpacing" Value="1.2"/>
+      <Setter Property="Foreground" Value="{DynamicResource SettingsTextMuted}"/>
+    </Style>
+    <Style Selector="TextBlock.label">
+      <Setter Property="FontSize" Value="17"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="{DynamicResource SettingsTextPrimary}"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="TextBlock.hint">
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Foreground" Value="{DynamicResource SettingsTextMuted}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style Selector="TextBlock.value">
+      <Setter Property="FontSize" Value="28"/><Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Foreground" Value="{DynamicResource SettingsTextPrimary}"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="TextBlock.field-label">
+      <Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="LetterSpacing" Value="0.8"/>
+      <Setter Property="Foreground" Value="{DynamicResource SettingsTextMuted}"/>
+      <Setter Property="Margin" Value="0,0,0,6"/>
+    </Style>
+
+    <!-- ── Card: one setting group on its own surface ─────────────────────── -->
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource SettingsControlBackground}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsControlBorder}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Padding" Value="20,16"/>
+      <Setter Property="Margin" Value="6"/>
+    </Style>
+
+    <!-- ── Stepper: [ - ][ value ][ + ] as one segmented control ───────────── -->
+    <!-- Chrome polish (2026-10-17): the sign buttons used to be solid accent fills, so a tab showed
+         a dozen saturated blocks before the eye found a value. Quiet by default, accent while
+         pressed; the readout is the focal point. Same control, same geometry. -->
+    <Style Selector="RepeatButton.step">
+      <Setter Property="Width" Value="64"/><Setter Property="Height" Value="64"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Background" Value="{DynamicResource SettingsButtonSecondary}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsControlBorder}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="RepeatButton.step:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SettingsAccent}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsAccentBorder}"/>
+      <Setter Property="Opacity" Value="1"/>
+    </Style>
+    <Style Selector="RepeatButton.step.left"><Setter Property="CornerRadius" Value="8,0,0,8"/></Style>
+    <Style Selector="RepeatButton.step.right"><Setter Property="CornerRadius" Value="0,8,8,0"/></Style>
+    <Style Selector="RepeatButton.step.wide">
+      <Setter Property="FontSize" Value="17"/><Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Foreground" Value="{DynamicResource SettingsTextPrimary}"/>
+      <Setter Property="Background" Value="{DynamicResource SettingsButtonSecondary}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsControlBorder}"/>
+      <Setter Property="Width" Value="84"/>
+    </Style>
+    <Style Selector="Path.sign">
+      <Setter Property="Stroke" Value="{DynamicResource SettingsTextPrimary}"/>
+      <Setter Property="StrokeThickness" Value="3.5"/>
+      <Setter Property="StrokeLineCap" Value="Round"/>
+      <Setter Property="Width" Value="20"/><Setter Property="Height" Value="20"/>
+      <Setter Property="Stretch" Value="None"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Path.sign.minus"><Setter Property="Data" Value="M2,10 H18"/></Style>
+    <Style Selector="Path.sign.plus"><Setter Property="Data" Value="M10,2 V18 M2,10 H18"/></Style>
+    <Style Selector="Border.readout">
+      <Setter Property="Height" Value="64"/>
+      <Setter Property="Background" Value="{DynamicResource SettingsPanelBackground}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsControlBorder}"/>
+      <Setter Property="BorderThickness" Value="0,1"/>
+    </Style>
+
+    <!-- ── Section tabs ───────────────────────────────────────────────────── -->
+    <Style Selector="Button.tab">
+      <Setter Property="MinHeight" Value="64"/><Setter Property="FontSize" Value="17"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Foreground" Value="{DynamicResource SettingsTextMuted}"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0,0,0,4"/>
+      <Setter Property="CornerRadius" Value="0"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.tab.on">
+      <Setter Property="Foreground" Value="{DynamicResource SettingsTextPrimary}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsAccentBorder}"/>
+    </Style>
+
+    <!-- ── Skin tile: the skin's own screen + text colour, a vector tick when current ── -->
+    <Style Selector="Button.tile">
+      <Setter Property="MinHeight" Value="72"/><Setter Property="Padding" Value="14,10"/>
+      <Setter Property="FontSize" Value="17"/><Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsControlBorder}"/>
+      <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="VerticalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+      <Setter Property="Margin" Value="6"/>
+    </Style>
+    <Style Selector="Button.tile.selected">
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsAccentBorder}"/>
+      <Setter Property="BorderThickness" Value="4"/>
+    </Style>
+    <Style Selector="Path.tick">
+      <Setter Property="Data" Value="M3,10 L8,15 L17,4"/>
+      <Setter Property="Stroke" Value="{DynamicResource SettingsAccentBorder}"/>
+      <Setter Property="StrokeThickness" Value="3.5"/>
+      <Setter Property="StrokeLineCap" Value="Round"/><Setter Property="StrokeJoin" Value="Round"/>
+      <Setter Property="Width" Value="20"/><Setter Property="Height" Value="20"/>
+      <Setter Property="Stretch" Value="None"/>
+    </Style>
+    <Style Selector="Border.tick-badge">
+      <Setter Property="Width" Value="32"/><Setter Property="Height" Value="32"/>
+      <Setter Property="CornerRadius" Value="16"/>
+      <Setter Property="Background" Value="{DynamicResource SettingsPanelBackground}"/>
+      <Setter Property="HorizontalAlignment" Value="Right"/><Setter Property="VerticalAlignment" Value="Top"/>
+    </Style>
+
+    <!-- ── Two-way choice: muted when idle, filled + bright-bordered when chosen ── -->
+    <Style Selector="Button.choice">
+      <Setter Property="MinHeight" Value="64"/><Setter Property="FontSize" Value="17"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Foreground" Value="{DynamicResource SettingsTextMuted}"/>
+      <Setter Property="Background" Value="{DynamicResource SettingsButtonSecondary}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsControlBorder}"/>
+      <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Margin" Value="4,0"/>
+    </Style>
+    <Style Selector="Button.choice.selected">
+      <Setter Property="Foreground" Value="{DynamicResource SettingsTextPrimary}"/>
+      <Setter Property="Background" Value="{DynamicResource SettingsAccent}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsAccentBorder}"/>
+      <Setter Property="BorderThickness" Value="3"/>
+    </Style>
+    <Style Selector="Button.choice.primary">
+      <Setter Property="Foreground" Value="{DynamicResource SettingsTextPrimary}"/>
+      <Setter Property="Background" Value="{DynamicResource SettingsAccent}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsAccentBorder}"/>
+    </Style>
+
+    <!-- ── Switch tile: the WHOLE tile is the control, with a drawn track + knob ──
+         Content = label, Tag = one-line hint. ON/OFF is written out beside the track so the
+         state never depends on colour alone. -->
+    <Style Selector="ToggleButton.switch">
+      <Setter Property="MinHeight" Value="76"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Margin" Value="6"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="VerticalAlignment" Value="Stretch"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="PART_Row"
+                  Background="{DynamicResource SettingsControlBackground}"
+                  BorderBrush="{DynamicResource SettingsControlBorder}"
+                  BorderThickness="1" CornerRadius="10" Padding="18,12">
+            <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+              <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center" Margin="0,0,14,0">
+                <TextBlock Text="{TemplateBinding Content}" Classes="label" TextWrapping="Wrap"/>
+                <TextBlock Text="{TemplateBinding Tag}" Classes="hint"
+                           IsVisible="{TemplateBinding Tag, Converter={StaticResource BoolToVis}}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <TextBlock Name="PART_State" Text="OFF" FontSize="13" FontWeight="Bold" LetterSpacing="1"
+                           Foreground="{DynamicResource SettingsTextMuted}" VerticalAlignment="Center"/>
+                <Border Name="PART_Track" Width="64" Height="34" CornerRadius="17"
+                        Background="{DynamicResource SettingsButtonSecondary}"
+                        BorderBrush="{DynamicResource SettingsControlBorder}" BorderThickness="1">
+                  <Ellipse Name="PART_Knob" Width="26" Height="26" Margin="3,0"
+                           HorizontalAlignment="Left" Fill="{DynamicResource SettingsTextMuted}"/>
+                </Border>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ToggleButton.switch:pressed /template/ Border#PART_Row">
+      <Setter Property="Background" Value="{DynamicResource SettingsButtonSecondary}"/>
+    </Style>
+    <Style Selector="ToggleButton.switch:checked /template/ Border#PART_Row">
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsAccentBorder}"/>
+    </Style>
+    <Style Selector="ToggleButton.switch:checked /template/ Border#PART_Track">
+      <Setter Property="Background" Value="{DynamicResource SettingsAccentBorder}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsAccentBorder}"/>
+    </Style>
+    <Style Selector="ToggleButton.switch:checked /template/ Ellipse#PART_Knob">
+      <Setter Property="HorizontalAlignment" Value="Right"/>
+      <Setter Property="Fill" Value="{DynamicResource SettingsPanelBackground}"/>
+    </Style>
+    <Style Selector="ToggleButton.switch:checked /template/ TextBlock#PART_State">
+      <Setter Property="Text" Value="ON"/>
+      <Setter Property="Foreground" Value="{DynamicResource SettingsAccentBorder}"/>
+    </Style>
+
+    <!-- ── Footer actions ─────────────────────────────────────────────────── -->
+    <Style Selector="Button.footer">
+      <Setter Property="MinHeight" Value="64"/><Setter Property="FontSize" Value="20"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Foreground" Value="{DynamicResource SettingsTextPrimary}"/>
+      <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+
+    <Style Selector="Button.footer.reset">
+      <Setter Property="FontSize" Value="16"/>
+      <Setter Property="Foreground" Value="{DynamicResource SettingsTextMuted}"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsControlBorder}"/>
+    </Style>
+    <Style Selector="Button.footer.danger">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{DynamicResource SettingsError}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsError}"/>
+      <Setter Property="BorderThickness" Value="2"/>
+    </Style>
+    <Style Selector="Border.confirm">
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsError}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Padding" Value="14,6"/>
+      <Setter Property="Background" Value="{DynamicResource SettingsControlBackground}"/>
+    </Style>
+
+    <!-- ── Key capture + text fields ──────────────────────────────────────── -->
+    <Style Selector="TextBox.keybox">
+      <Setter Property="MinHeight" Value="56"/><Setter Property="Width" Value="140"/>
+      <Setter Property="Background" Value="{DynamicResource SettingsPanelBackground}"/>
+      <Setter Property="Foreground" Value="{DynamicResource SettingsSuccess}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsControlBorder}"/>
+      <Setter Property="FontSize" Value="17"/><Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="TextAlignment" Value="Center"/><Setter Property="IsReadOnly" Value="True"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="CornerRadius" Value="8"/>
+    </Style>
+    <!-- Focus keeps each box's own text colour (Fluent would swap in its focused foreground). -->
+    <Style Selector="TextBox.keybox:focus"><Setter Property="Foreground" Value="{DynamicResource SettingsSuccess}"/></Style>
+    <Style Selector="TextBox.dbbox:focus"><Setter Property="Foreground" Value="{DynamicResource SettingsTextPrimary}"/></Style>
+    <Style Selector="TextBox.dbbox">
+      <Setter Property="MinHeight" Value="56"/><Setter Property="Padding" Value="14,0"/>
+      <Setter Property="Background" Value="{DynamicResource SettingsPanelBackground}"/>
+      <Setter Property="Foreground" Value="{DynamicResource SettingsTextPrimary}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsControlBorder}"/>
+      <Setter Property="FontSize" Value="17"/><Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Border.keyrow">
+      <Setter Property="Background" Value="{DynamicResource SettingsPanelBackground}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsControlBorder}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="16,4"/>
+      <Setter Property="Margin" Value="4"/>
+      <Setter Property="MinHeight" Value="64"/>
+    </Style>
+    <Style Selector="ColorPicker">
+      <Setter Property="MinHeight" Value="56"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    </Style>
+
+    <!-- ── Close X (panel mode) ───────────────────────────────────────────── -->
+    <Style Selector="Button.close">
+      <Setter Property="Width" Value="44"/><Setter Property="Height" Value="44"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsControlBorder}"/>
+      <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Path.close-x">
+      <Setter Property="Data" Value="M3,3 L17,17 M17,3 L3,17"/>
+      <Setter Property="Stroke" Value="{DynamicResource SettingsTextPrimary}"/>
+      <Setter Property="StrokeThickness" Value="2.5"/>
+      <Setter Property="StrokeLineCap" Value="Round"/>
+      <Setter Property="Width" Value="20"/><Setter Property="Height" Value="20"/>
+      <Setter Property="Stretch" Value="None"/>
+    </Style>
+
+    <!-- ── PANEL MODE: mouse affordances (wide screens only; see MainView.ApplySettingsLayout) ──
+         Hover states, a hand cursor, and desktop-size targets. None of this applies to the
+         full-screen touch layout, where a hover state would only stick after a tap. -->
+    <Style Selector=":is(UserControl).panel Button, :is(UserControl).panel ToggleButton, :is(UserControl).panel RepeatButton">
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector=":is(UserControl).panel Button.tab"><Setter Property="MinHeight" Value="48"/><Setter Property="FontSize" Value="16"/></Style>
+    <Style Selector=":is(UserControl).panel Button.choice"><Setter Property="MinHeight" Value="44"/><Setter Property="FontSize" Value="16"/></Style>
+    <Style Selector=":is(UserControl).panel Button.tile"><Setter Property="MinHeight" Value="56"/></Style>
+    <Style Selector=":is(UserControl).panel Button.footer"><Setter Property="MinHeight" Value="44"/><Setter Property="FontSize" Value="17"/></Style>
+    <Style Selector=":is(UserControl).panel Button.footer.reset"><Setter Property="FontSize" Value="15"/></Style>
+    <Style Selector=":is(UserControl).panel RepeatButton.step"><Setter Property="Width" Value="48"/><Setter Property="Height" Value="48"/></Style>
+    <Style Selector=":is(UserControl).panel RepeatButton.step.wide"><Setter Property="Width" Value="72"/></Style>
+    <Style Selector=":is(UserControl).panel Border.readout"><Setter Property="Height" Value="48"/></Style>
+    <Style Selector=":is(UserControl).panel TextBlock.value"><Setter Property="FontSize" Value="24"/></Style>
+    <Style Selector=":is(UserControl).panel ToggleButton.switch"><Setter Property="MinHeight" Value="60"/></Style>
+    <Style Selector=":is(UserControl).panel Border.keyrow"><Setter Property="MinHeight" Value="48"/></Style>
+
+    <Style Selector=":is(UserControl).panel Button.tab:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SettingsButtonSecondary}"/>
+    </Style>
+    <Style Selector=":is(UserControl).panel Button.tab:pointerover">
+      <Setter Property="Foreground" Value="{DynamicResource SettingsTextPrimary}"/>
+    </Style>
+    <Style Selector=":is(UserControl).panel Button.tile:pointerover /template/ ContentPresenter,
+                    :is(UserControl).panel Button.choice:pointerover /template/ ContentPresenter,
+                    :is(UserControl).panel Button.footer:pointerover /template/ ContentPresenter,
+                    :is(UserControl).panel RepeatButton.step:pointerover /template/ ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsAccentBorder}"/>
+    </Style>
+    <Style Selector=":is(UserControl).panel Button.close:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SettingsButtonSecondary}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsAccentBorder}"/>
+    </Style>
+    <Style Selector=":is(UserControl).panel ToggleButton.switch:pointerover /template/ Border#PART_Row">
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsAccentBorder}"/>
+    </Style>
+    <!-- PHONE (2026-10-17): under 600 px wide the drawer is one card per row; tabs, tiles and the
+         footer shrink their type and drop the fixed minimum widths that summed past a phone's width. -->
+    <Style Selector="Button.footer.w200"><Setter Property="MinWidth" Value="200"/></Style>
+    <Style Selector="Button.footer.w180"><Setter Property="MinWidth" Value="180"/></Style>
+    <Style Selector="Button.footer.w240"><Setter Property="MinWidth" Value="240"/></Style>
+    <Style Selector=":is(UserControl).phone Button.footer"><Setter Property="MinWidth" Value="0"/><Setter Property="FontSize" Value="14"/><Setter Property="Padding" Value="12,0"/></Style>
+    <Style Selector=":is(UserControl).phone Border.settings-footer"><Setter Property="Padding" Value="10,10"/></Style>
+    <Style Selector=":is(UserControl).phone Grid.settings-body"><Setter Property="Margin" Value="10,8,10,12"/></Style>
+    <Style Selector=":is(UserControl).phone Button.tab"><Setter Property="FontSize" Value="11"/><Setter Property="Padding" Value="0"/><Setter Property="MinHeight" Value="52"/></Style>
+    <Style Selector=":is(UserControl).phone Button.tile"><Setter Property="FontSize" Value="13"/><Setter Property="Padding" Value="10,8"/></Style>
+    <!-- Landscape phone (under 480 px tall): header, tabs and footer give the rows back to the content. -->
+    <Style Selector=":is(UserControl).short Border.settings-head"><Setter Property="Padding" Value="16,4"/></Style>
+    <Style Selector=":is(UserControl).short TextBlock.heading"><Setter Property="FontSize" Value="20"/></Style>
+    <Style Selector=":is(UserControl).short Button.tab"><Setter Property="MinHeight" Value="40"/><Setter Property="FontSize" Value="13"/></Style>
+    <Style Selector=":is(UserControl).short Border.settings-footer"><Setter Property="Padding" Value="12,6"/></Style>
+    <Style Selector=":is(UserControl).short Button.footer"><Setter Property="MinHeight" Value="48"/><Setter Property="FontSize" Value="15"/></Style>
+  </UserControl.Styles>
+
+  <Border Background="{DynamicResource SettingsPanelBackground}">
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+      <!-- ── Header: title + what the active section is for ───────────────── -->
+      <Border Grid.Row="0" Classes="settings-head" BorderBrush="{DynamicResource SettingsBorder}" BorderThickness="0,0,0,1" Padding="24,14">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <!-- Close X: panel mode only (a full-screen touch screen closes with CANCEL / SAVE).
+               Same rule as Esc: closes straight away when nothing changed, else asks first. -->
+          <Button Grid.Column="2" Classes="close" AutomationProperties.Name="Close settings" Margin="16,0,0,0" VerticalAlignment="Center"
+                  IsVisible="{Binding $parent[views:SettingsView].IsPanel}"
+                  ToolTip.Tip="Close (Esc)"
+                  Command="{Binding $parent[views:MainView].DataContext.RequestCloseSettingsCommand}">
+            <Path Classes="close-x"/>
+          </Button>
+          <TextBlock Grid.Column="0" Text="SETTINGS" Classes="heading" VerticalAlignment="Center"/>
+          <Grid Grid.Column="1" Margin="24,0,0,0" VerticalAlignment="Center">
+            <TextBlock Classes="hint" IsVisible="{Binding IsDisplaySection}"  Text="Skin, text size and how much fits on the board."/>
+            <TextBlock Classes="hint" IsVisible="{Binding IsBoardSection}"    Text="Which way tickets flow, when they turn amber and red, which panels show."/>
+            <TextBlock Classes="hint" IsVisible="{Binding IsWorkflowSection}" Text="What this station does to a ticket and what it takes to bump one."/>
+            <TextBlock Classes="hint" IsVisible="{Binding IsInputSection}"    Text="Bump bar and keyboard. A touch-only station needs none of this."/>
+            <TextBlock Classes="hint" IsVisible="{Binding IsPrinterSection}"  Text="How tickets reach this KDS. Change these with the POS tech on the line."/>
+          </Grid>
+        </Grid>
+      </Border>
+
+      <!-- ── Section tabs ─────────────────────────────────────────────────── -->
+      <Border Grid.Row="1" BorderBrush="{DynamicResource SettingsBorder}" BorderThickness="0,0,0,1" Padding="12,0">
+        <UniformGrid Columns="5">
+          <Button Classes="tab" Classes.on="{Binding IsDisplaySection}"  Content="DISPLAY"  Command="{Binding SelectSectionCommand}" CommandParameter="DISPLAY"/>
+          <Button Classes="tab" Classes.on="{Binding IsBoardSection}"    Content="BOARD"    Command="{Binding SelectSectionCommand}" CommandParameter="BOARD"/>
+          <Button Classes="tab" Classes.on="{Binding IsWorkflowSection}" Content="WORKFLOW" Command="{Binding SelectSectionCommand}" CommandParameter="WORKFLOW"/>
+          <Button Classes="tab" Classes.on="{Binding IsInputSection}"    Content="INPUT"    Command="{Binding SelectSectionCommand}" CommandParameter="INPUT"/>
+          <Button Classes="tab" Classes.on="{Binding IsPrinterSection}"  Content="PRINTER"  Command="{Binding SelectSectionCommand}" CommandParameter="PRINTER"/>
+        </UniformGrid>
+      </Border>
+
+      <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid Classes="settings-body" Margin="18,12,18,18">
+
+          <!-- ══════════════ DISPLAY ══════════════ -->
+          <StackPanel IsVisible="{Binding IsDisplaySection}">
+
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock Text="SKIN" Classes="card-title"/>
+                <UniformGrid Columns="{Binding $parent[views:SettingsView].ThemeCols}" Margin="-6,0">
+                  <Button Classes="tile" Classes.selected="{Binding IsFleetTheme}" Background="{DynamicResource ThemeFleetPreview}" Foreground="{DynamicResource ThemeFleetPreviewText}" Command="{Binding ApplyThemeCommand}" CommandParameter="Fleet">
+                    <Grid><TextBlock Text="FLEET" VerticalAlignment="Bottom"/><Border Classes="tick-badge" IsVisible="{Binding IsFleetTheme}"><Path Classes="tick"/></Border></Grid>
+                  </Button>
+                  <Button Classes="tile" Classes.selected="{Binding IsHybridTheme}" Background="{DynamicResource ThemeHybridPreview}" Foreground="{DynamicResource ThemeHybridPreviewText}" Command="{Binding ApplyThemeCommand}" CommandParameter="HybridExpo" IsVisible="{Binding ShowHybridTile}">
+                    <Grid><TextBlock Text="HYBRID EXPO" VerticalAlignment="Bottom"/><Border Classes="tick-badge" IsVisible="{Binding IsHybridTheme}"><Path Classes="tick"/></Border></Grid>
+                  </Button>
+                  <Button Classes="tile" Classes.selected="{Binding IsClassicTheme}" Background="{DynamicResource ThemeLightPreview}" Foreground="{DynamicResource ThemeLightPreviewText}" Command="{Binding ApplyThemeCommand}" CommandParameter="ClassicContrast" IsVisible="{Binding ShowClassicTile}">
+                    <Grid><TextBlock Text="LIGHT" VerticalAlignment="Bottom"/><Border Classes="tick-badge" IsVisible="{Binding IsClassicTheme}"><Path Classes="tick"/></Border></Grid>
+                  </Button>
+                  <Button Classes="tile" Classes.selected="{Binding IsMonochromeTheme}" Background="{DynamicResource ThemeContrastPreview}" Foreground="{DynamicResource ThemeDarkPreviewText}" Command="{Binding ApplyThemeCommand}" CommandParameter="ModernMonochrome" IsVisible="{Binding ShowMonochromeTile}">
+                    <Grid><TextBlock Text="MONO OPS" VerticalAlignment="Bottom"/><Border Classes="tick-badge" IsVisible="{Binding IsMonochromeTheme}"><Path Classes="tick"/></Border></Grid>
+                  </Button>
+                  <Button Classes="tile" Classes.selected="{Binding IsLiveOpsTheme}" Background="{DynamicResource ThemeLiveOpsPreview}" Foreground="{DynamicResource ThemeLiveOpsPreviewText}" Command="{Binding ApplyThemeCommand}" CommandParameter="LiveOps" IsVisible="{Binding ShowLiveOpsTile}">
+                    <Grid><TextBlock Text="LIVE OPS" VerticalAlignment="Bottom"/><Border Classes="tick-badge" IsVisible="{Binding IsLiveOpsTheme}"><Path Classes="tick"/></Border></Grid>
+                  </Button>
+                  <Button Classes="tile" Classes.selected="{Binding IsCleanSquareTheme}" Background="{DynamicResource ThemeCleanSquarePreview}" Foreground="{DynamicResource ThemeCleanSquarePreviewText}" Command="{Binding ApplyThemeCommand}" CommandParameter="CleanSquare">
+                    <Grid><TextBlock Text="CLEAN SQUARE" VerticalAlignment="Bottom"/><Border Classes="tick-badge" IsVisible="{Binding IsCleanSquareTheme}"><Path Classes="tick"/></Border></Grid>
+                  </Button>
+                  <Button Classes="tile" Classes.selected="{Binding IsCharcoalTheme}" Background="{DynamicResource ThemeCharcoalPreview}" Foreground="{DynamicResource ThemeCharcoalPreviewText}" Command="{Binding ApplyThemeCommand}" CommandParameter="Charcoal">
+                    <Grid><TextBlock Text="CHARCOAL" VerticalAlignment="Bottom"/><Border Classes="tick-badge" IsVisible="{Binding IsCharcoalTheme}"><Path Classes="tick"/></Border></Grid>
+                  </Button>
+                  <Button Classes="tile" Classes.selected="{Binding IsHighContrastTheme}" Background="#000000" Foreground="#FFD000" BorderBrush="#FFFFFF" Command="{Binding ApplyThemeCommand}" CommandParameter="HighContrast">
+                    <Grid><TextBlock Text="HIGH CONTRAST" VerticalAlignment="Bottom"/><Border Classes="tick-badge" IsVisible="{Binding IsHighContrastTheme}"><Path Classes="tick"/></Border></Grid>
+                  </Button>
+                </UniformGrid>
+                <TextBlock Classes="hint" Text="This screen takes the skin's colours as you pick, so you can judge it here. SAVE applies it to the board."/>
+              </StackPanel>
+            </Border>
+
+            <UniformGrid Columns="{Binding $parent[views:SettingsView].Cols}">
+              <Border Classes="card">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Top" Text="TEXT SIZE" Classes="card-title"/>
+                  <Grid DockPanel.Dock="Bottom" ColumnDefinitions="64,*,64" Margin="0,10,0,0">
+                    <RepeatButton Grid.Column="0" Classes="step left"  Command="{Binding AdjustCommand}" CommandParameter="Font-" AutomationProperties.Name="Decrease text size"><Path Classes="sign minus"/></RepeatButton>
+                    <Border Grid.Column="1" Classes="readout"><TextBlock Text="{Binding ItemFontSize}" Classes="value"/></Border>
+                    <RepeatButton Grid.Column="2" Classes="step right" Command="{Binding AdjustCommand}" CommandParameter="Font+" AutomationProperties.Name="Increase text size"><Path Classes="sign plus"/></RepeatButton>
+                  </Grid>
+                  <TextBlock Text="Item text. Modifiers follow, three points smaller." Classes="hint" Margin="0,6,0,0"/>
+                </DockPanel>
+              </Border>
+              <Border Classes="card">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Top" Text="COLUMNS" Classes="card-title"/>
+                  <Grid DockPanel.Dock="Bottom" ColumnDefinitions="64,*,64" Margin="0,10,0,0">
+                    <RepeatButton Grid.Column="0" Classes="step left"  Command="{Binding AdjustCommand}" CommandParameter="Columns-" AutomationProperties.Name="Decrease columns"><Path Classes="sign minus"/></RepeatButton>
+                    <Border Grid.Column="1" Classes="readout"><TextBlock Text="{Binding ColumnCount}" Classes="value"/></Border>
+                    <RepeatButton Grid.Column="2" Classes="step right" Command="{Binding AdjustCommand}" CommandParameter="Columns+" AutomationProperties.Name="Increase columns"><Path Classes="sign plus"/></RepeatButton>
+                  </Grid>
+                  <TextBlock Text="Every skin now sizes its columns from TEXT SIZE (as many whole tickets as fit), so this setting no longer changes the board. Turn TEXT SIZE down for more tickets, up for fewer." Classes="hint" Margin="0,6,0,0"/>
+                </DockPanel>
+              </Border>
+              <Border Classes="card">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Top" Text="BOARD ZOOM" Classes="card-title"/>
+                  <Grid DockPanel.Dock="Bottom" ColumnDefinitions="64,*,64" Margin="0,10,0,0">
+                    <RepeatButton Grid.Column="0" Classes="step left"  Command="{Binding AdjustCommand}" CommandParameter="Zoom-" AutomationProperties.Name="Decrease board zoom"><Path Classes="sign minus"/></RepeatButton>
+                    <Border Grid.Column="1" Classes="readout"><TextBlock Text="{Binding UiScaleDisplay}" Classes="value"/></Border>
+                    <RepeatButton Grid.Column="2" Classes="step right" Command="{Binding AdjustCommand}" CommandParameter="Zoom+" AutomationProperties.Name="Increase board zoom"><Path Classes="sign plus"/></RepeatButton>
+                  </Grid>
+                  <TextBlock Text="Whole board, buttons included. Below 100% fits more tickets; stay near 100% if staff tap this screen." Classes="hint" Margin="0,6,0,0"/>
+                </DockPanel>
+              </Border>
+            </UniformGrid>
+
+            <!-- Fine-tune colours: folded by default. The skin already loads its palette. -->
+            <ToggleButton Classes="switch" IsChecked="{Binding ShowColourTuning}"
+                          Content="CUSTOM TICKET COLOURS"
+                          Tag="Override the skin's item, modifier, card and screen colours. Re-pick the skin to go back."/>
+            <!-- ALLOW MINIMIZE (the owner, 2026-10-06). Windows desktop only: Android and the browser
+                 board have no window to minimize, so the row hides there. -->
+            <ToggleButton Classes="switch" IsVisible="{Binding ShowAllowMinimize}" IsChecked="{Binding AllowMinimize}"
+                          Content="ALLOW MINIMIZE"
+                          Tag="Board stays full screen but not always on top: Alt-Tab and the Windows key work, and a MINIMIZE button shows next to SETTINGS. Off = locked kiosk."/>
+            <!-- BOTTOM BUTTONS (the owner, 2026-10-16): swap the skin's top rail for big touch tiles along the bottom. -->
+            <ToggleButton Classes="switch" IsChecked="{Binding BottomRailButtons}"
+                          Content="BOTTOM BUTTONS"
+                          Tag="Hide the top rail and put big touch buttons (BUMP, HOLD, RECALL, DELETED, SETTINGS) along the bottom instead. More rows of tickets, bigger targets."/>
+            <Border Classes="card" IsVisible="{Binding ShowColourTuning}">
+              <UniformGrid Columns="{Binding $parent[views:SettingsView].Cols}" Margin="-6,0">
+                <StackPanel Margin="6"><TextBlock Text="ITEM TEXT" Classes="field-label"/><ColorPicker Color="{Binding ItemColor}"/></StackPanel>
+                <StackPanel Margin="6"><TextBlock Text="MODIFIER TEXT" Classes="field-label"/><ColorPicker Color="{Binding ModifierColor}"/></StackPanel>
+                <StackPanel Margin="6"><TextBlock Text="CARD" Classes="field-label"/><ColorPicker Color="{Binding CardColor}"/></StackPanel>
+                <StackPanel Margin="6"><TextBlock Text="SCREEN" Classes="field-label"/><ColorPicker Color="{Binding ScreenColor}"/></StackPanel>
+              </UniformGrid>
+            </Border>
+          </StackPanel>
+
+          <!-- ══════════════ BOARD ══════════════ -->
+          <StackPanel IsVisible="{Binding IsBoardSection}">
+            <UniformGrid Columns="{Binding $parent[views:SettingsView].Cols}">
+              <Border Classes="card">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Top" Text="OLDEST TICKET SITS" Classes="card-title"/>
+                  <UniformGrid DockPanel.Dock="Bottom" Columns="2" Margin="-4,10,-4,0">
+                    <Button Content="LEFT" Classes="choice" Classes.selected="{Binding IsOldestLeft}"  Command="{Binding SelectOrderDirectionCommand}" CommandParameter="OldestLeft"/>
+                    <Button Content="RIGHT" Classes="choice" Classes.selected="{Binding IsOldestRight}" Command="{Binding SelectOrderDirectionCommand}" CommandParameter="OldestRight"/>
+                  </UniformGrid>
+                  <TextBlock Text="New tickets arrive from the other edge. Match the physical rail; priority never changes." Classes="hint" Margin="0,6,0,0"/>
+                </DockPanel>
+              </Border>
+              <!-- BOARD FILLS and LONG TICKETS share one cell (both are about how tickets sit on the
+                   board), so the tab stays one row and still fits 1280x800 without scrolling. -->
+              <StackPanel>
+                <Border Classes="card">
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="BOARD FILLS" Classes="card-title"/>
+                    <UniformGrid DockPanel.Dock="Bottom" Columns="2" Margin="-4,10,-4,0">
+                      <Button Content="COLUMNS" Classes="choice" Classes.selected="{Binding IsColumnFlow}" Command="{Binding SelectBoardFlowCommand}" CommandParameter="Columns"/>
+                      <Button Content="ROWS"    Classes="choice" Classes.selected="{Binding IsRowFlow}"    Command="{Binding SelectBoardFlowCommand}" CommandParameter="Rows"/>
+                    </UniformGrid>
+                    <TextBlock Text="Columns page sideways like a commercial KDS. Rows wrap and scroll down." Classes="hint" Margin="0,6,0,0"/>
+                  </DockPanel>
+                </Border>
+                <Border Classes="card">
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="LONG TICKETS" Classes="card-title"/>
+                    <UniformGrid DockPanel.Dock="Bottom" Columns="2" Margin="-4,10,-4,0">
+                      <Button Content="CARRY OVER" Classes="choice" Classes.selected="{Binding IsCarryOverTickets}" Command="{Binding SelectLongTicketModeCommand}" CommandParameter="CarryOver"/>
+                      <Button Content="SCROLL"     Classes="choice" Classes.selected="{Binding IsScrollTickets}"    Command="{Binding SelectLongTicketModeCommand}" CommandParameter="Scroll"/>
+                    </UniformGrid>
+                    <TextBlock Text="Carry over continues a too-tall ticket on the next card (CONT'D 2/2). Scroll keeps it on one card that scrolls." Classes="hint" Margin="0,6,0,0"/>
+                  </DockPanel>
+                </Border>
+              </StackPanel>
+              <Border Classes="card">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="TICKET TIMERS" Classes="card-title"/>
+                  <TextBlock Text="Drives the ticket colour on every skin." Classes="hint"/>
+                  <TextBlock Text="TURNS AMBER AFTER" Classes="field-label" Margin="0,4,0,0"/>
+                  <Grid ColumnDefinitions="64,*,64">
+                    <RepeatButton Grid.Column="0" Classes="step left"  Command="{Binding AdjustCommand}" CommandParameter="Warning-" AutomationProperties.Name="Decrease warning time"><Path Classes="sign minus"/></RepeatButton>
+                    <Border Grid.Column="1" Classes="readout"><TextBlock Text="{Binding WarningMinutes, StringFormat='{}{0} min'}" Classes="value"/></Border>
+                    <RepeatButton Grid.Column="2" Classes="step right" Command="{Binding AdjustCommand}" CommandParameter="Warning+" AutomationProperties.Name="Increase warning time"><Path Classes="sign plus"/></RepeatButton>
+                  </Grid>
+                  <TextBlock Text="TURNS RED AFTER" Classes="field-label" Margin="0,4,0,0"/>
+                  <Grid ColumnDefinitions="64,*,64">
+                    <RepeatButton Grid.Column="0" Classes="step left"  Command="{Binding AdjustCommand}" CommandParameter="Overdue-" AutomationProperties.Name="Decrease overdue time"><Path Classes="sign minus"/></RepeatButton>
+                    <Border Grid.Column="1" Classes="readout"><TextBlock Text="{Binding OverdueMinutes, StringFormat='{}{0} min'}" Classes="value"/></Border>
+                    <RepeatButton Grid.Column="2" Classes="step right" Command="{Binding AdjustCommand}" CommandParameter="Overdue+" AutomationProperties.Name="Increase overdue time"><Path Classes="sign plus"/></RepeatButton>
+                  </Grid>
+                </StackPanel>
+              </Border>
+            </UniformGrid>
+
+            <TextBlock Text="PANELS" Classes="card-title" Margin="6,14,6,6"/>
+            <UniformGrid Columns="{Binding $parent[views:SettingsView].Cols}">
+              <ToggleButton Classes="switch" IsVisible="{Binding SupportsQueueRail}" IsChecked="{Binding ShowQueueRail}"
+                            Content="QUEUE RAIL" Tag="Right-hand queue panel. Off gives the full width to tickets."/>
+              <ToggleButton Classes="switch" IsVisible="{Binding StickySplitFeature}" IsChecked="{Binding FrozenPaneEnabled}"
+                            Content="ALL-DAY BAR" Tag="Item totals across every open ticket."/>
+            </UniformGrid>
+
+            <!-- One-shot prods from the owner's spike: a cue that plays once at a moment, then stays
+                 still. Not a strobe - the board must never nag. -->
+            <TextBlock Text="ATTENTION" Classes="card-title" Margin="6,14,6,6"/>
+            <UniformGrid Columns="{Binding $parent[views:SettingsView].Cols}">
+              <ToggleButton Classes="switch" IsChecked="{Binding TimerPopEnabled}"
+                            Content="TIMER POP" Tag="The ticket clock pops once every so many seconds, then sits still."/>
+              <Border Classes="card" IsEnabled="{Binding TimerPopEnabled}">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Top" Text="POP EVERY" Classes="card-title"/>
+                  <Grid DockPanel.Dock="Bottom" ColumnDefinitions="64,*,64" Margin="0,10,0,0">
+                    <RepeatButton Grid.Column="0" Classes="step left"  Command="{Binding AdjustCommand}" CommandParameter="Pop-" AutomationProperties.Name="Decrease timer pop"><Path Classes="sign minus"/></RepeatButton>
+                    <Border Grid.Column="1" Classes="readout"><TextBlock Text="{Binding TimerPopSeconds, StringFormat='{}{0} sec'}" Classes="value"/></Border>
+                    <RepeatButton Grid.Column="2" Classes="step right" Command="{Binding AdjustCommand}" CommandParameter="Pop+" AutomationProperties.Name="Increase timer pop"><Path Classes="sign plus"/></RepeatButton>
+                  </Grid>
+                  <TextBlock Text="5 to 300 seconds of ticket age between pops." Classes="hint" Margin="0,6,0,0"/>
+                </DockPanel>
+              </Border>
+              <ToggleButton Classes="switch" IsChecked="{Binding AgeFlashEnabled}"
+                            Content="FLASH WHEN A TICKET CHANGES COLOUR" Tag="The header flashes once as a ticket turns amber or red."/>
+            </UniformGrid>
+          </StackPanel>
+
+          <!-- ══════════════ WORKFLOW ══════════════ -->
+          <StackPanel IsVisible="{Binding IsWorkflowSection}">
+            <UniformGrid Columns="{Binding $parent[views:SettingsView].Cols}">
+              <Border Classes="card">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Top" Text="THIS STATION IS" Classes="card-title"/>
+                  <UniformGrid DockPanel.Dock="Bottom" Columns="2" Margin="-4,10,-4,0">
+                    <Button Content="KITCHEN" Classes="choice" Classes.selected="{Binding IsKitchenRole}" Command="{Binding SelectStationRoleCommand}" CommandParameter="Kitchen"/>
+                    <Button Content="EXPO"    Classes="choice" Classes.selected="{Binding IsExpoRole}"    Command="{Binding SelectStationRoleCommand}" CommandParameter="Expo"/>
+                  </UniformGrid>
+                  <TextBlock Text="Kitchen marks its own lines done. Expo verifies them and is the station that bumps." Classes="hint" Margin="0,6,0,0"/>
+                </DockPanel>
+              </Border>
+              <!-- OFF (default): one tap on BUMP ORDER clears the ticket. ON: expo workflow -
+                   every item and modifier must be checked off before the card can be bumped. -->
+              <ToggleButton Classes="switch" IsChecked="{Binding RequireAllItemsToBump}"
+                            Content="CHECK EVERY LINE BEFORE BUMP" Tag="Bump stays locked until each item and modifier is marked."/>
+              <!-- OFF (default): Bump Item strikes the focused line and the ticket stays up. ON: each
+                   Bump Item press strikes the next line top-down; the last line clears the
+                   ticket at once (no confirm). Recall brings it back with that line open. -->
+              <ToggleButton Classes="switch" IsChecked="{Binding ItemByItemBump}"
+                            Content="BUMP ITEM BY ITEM" Tag="Bump Item strikes lines top to bottom. The last one clears the ticket; Recall undoes it."/>
+              <ToggleButton Classes="switch" IsVisible="{Binding TwoTouchFeature}" IsChecked="{Binding TwoTouchBump}"
+                            Content="TWO-TOUCH BUMP" Tag="First tap selects, second tap bumps. Guards against stray touches."/>
+              <ToggleButton Classes="switch" IsChecked="{Binding ArrivalSoundEnabled}"
+                            Content="ARRIVAL CHIME" Tag="Sound when a ticket lands."/>
+              <!-- Browser board: an opt-in remote screen of THIS board, served on the web settings
+                   port. Default OFF - it lets anyone on the LAN bump real tickets. Lives here, not
+                   on PRINTER, because PRINTER is already full at 1280x800. -->
+              <ToggleButton Classes="switch" IsChecked="{Binding BrowserBoardEnabled}"
+                            Content="BROWSER BOARD" Tag="{Binding BrowserBoardHint}"/>
+              <ToggleButton Classes="switch" IsChecked="{Binding BoardPinRequired}"
+                            Content="REQUIRE BOARD PIN" Tag="Browsers enter the BOARD PIN before the board opens. Recommended."/>
+            </UniformGrid>
+
+            <!-- PINs (2026-10-05). They save on the keypad's OK, not on SAVE. BOARD PIN: anyone
+                 here may change it. ADMIN PIN: guards the LAN settings page; once set, this card
+                 stays LOCKED until the current admin PIN (or a support code) is entered. -->
+            <UniformGrid Columns="{Binding $parent[views:SettingsView].PairCols}">
+              <Border Classes="card">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="BOARD PIN" Classes="card-title"/>
+                  <TextBlock Text="{Binding BoardPinStatus}" Classes="hint"/>
+                  <UniformGrid Columns="2" Margin="-4,0">
+                    <Button Classes="choice primary" Command="{Binding SetBoardPinCommand}">
+                      <Panel>
+                        <TextBlock Text="SET PIN" IsVisible="{Binding !BoardPinIsSet}"/>
+                        <TextBlock Text="CHANGE PIN" IsVisible="{Binding BoardPinIsSet}"/>
+                      </Panel>
+                    </Button>
+                    <Button Content="CLEAR PIN" Classes="choice" IsEnabled="{Binding BoardPinIsSet}"
+                            Command="{Binding ClearBoardPinCommand}"/>
+                  </UniformGrid>
+                </StackPanel>
+              </Border>
+              <Border Classes="card">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="ADMIN PIN · LAN SETTINGS PAGE" Classes="card-title"/>
+                  <TextBlock Text="{Binding AdminPinStatus}" Classes="hint"/>
+                  <!-- Locked: only UNLOCK and the support-code route -->
+                  <Button Content="UNLOCK WITH ADMIN PIN" Classes="choice primary" IsVisible="{Binding AdminLocked}"
+                          Command="{Binding UnlockAdminCommand}"/>
+                  <StackPanel Spacing="10" IsVisible="{Binding AdminUnlocked}">
+                    <UniformGrid Columns="2" Margin="-4,0">
+                      <Button Content="PIN NOT REQUIRED" Classes="choice" Classes.selected="{Binding AdminPinNotRequiredSaved}"
+                              Command="{Binding SetAdminRequiredCommand}" CommandParameter="Off"/>
+                      <Button Content="REQUIRE PIN" Classes="choice" Classes.selected="{Binding AdminPinRequiredSaved}"
+                              Command="{Binding SetAdminRequiredCommand}" CommandParameter="On"/>
+                    </UniformGrid>
+                    <UniformGrid Columns="2" Margin="-4,0">
+                      <Button Classes="choice" Command="{Binding SetAdminPinCommand}">
+                        <Panel>
+                          <TextBlock Text="SET PIN" IsVisible="{Binding !AdminPinIsSet}"/>
+                          <TextBlock Text="CHANGE PIN" IsVisible="{Binding AdminPinIsSet}"/>
+                        </Panel>
+                      </Button>
+                      <Button Content="CLEAR PIN" Classes="choice" IsEnabled="{Binding AdminPinIsSet}"
+                              Command="{Binding ClearAdminPinCommand}"/>
+                    </UniformGrid>
+                  </StackPanel>
+                  <StackPanel Spacing="6" IsVisible="{Binding AdminLocked}">
+                    <Button Content="FORGOT ADMIN PIN? ENTER SUPPORT CODE" Classes="choice" Margin="0"
+                            Command="{Binding EnterSupportCodeCommand}"/>
+                    <TextBlock Classes="hint" Text="{Binding MachineIdDisplay, StringFormat='Support will ask for this MACHINE ID: {0}'}"/>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </UniformGrid>
+            <TextBlock Text="{Binding PinStatus}" Classes="label" Margin="6,4"
+                       IsVisible="{Binding PinStatus, Converter={StaticResource BoolToVis}}"
+                       Foreground="{DynamicResource SettingsSuccess}" TextWrapping="Wrap"/>
+          </StackPanel>
+
+          <!-- ══════════════ INPUT ══════════════ -->
+          <StackPanel IsVisible="{Binding IsInputSection}">
+            <UniformGrid Columns="{Binding $parent[views:SettingsView].Cols}">
+              <ToggleButton Classes="switch" IsChecked="{Binding TouchMode}"
+                            Content="TOUCH ONLY" Tag="No bump bar or keyboard here. Turn off to map hardware buttons."/>
+            </UniformGrid>
+
+            <Border Classes="card" IsVisible="{Binding ShowKeyMappings}">
+              <StackPanel Spacing="10">
+                <TextBlock Text="BUMP BAR / KEY ASSIGNMENTS" Classes="card-title"/>
+                <TextBlock Text="Tap a box, then press the key or bump-bar button you want to do that." Classes="hint"/>
+                <UniformGrid Columns="{Binding $parent[views:SettingsView].KeyCols}" Margin="-4,4,-4,0">
+                  <Border Classes="keyrow" KeyDown="OnKeyRowKeyDown"><Grid ColumnDefinitions="*,Auto"><TextBlock Text="Previous ticket" Classes="label"/><TextBox Grid.Column="1" Classes="keybox" Tag="KeyPrevCard" Text="{Binding KeyPrevCard}" KeyDown="OnKeyBoxKeyDown"/></Grid></Border>
+                  <Border Classes="keyrow" KeyDown="OnKeyRowKeyDown"><Grid ColumnDefinitions="*,Auto"><TextBlock Text="Next ticket" Classes="label"/><TextBox Grid.Column="1" Classes="keybox" Tag="KeyNextCard" Text="{Binding KeyNextCard}" KeyDown="OnKeyBoxKeyDown"/></Grid></Border>
+                  <Border Classes="keyrow" KeyDown="OnKeyRowKeyDown"><Grid ColumnDefinitions="*,Auto"><TextBlock Text="Scroll up" Classes="label"/><TextBox Grid.Column="1" Classes="keybox" Tag="KeyScrollUp" Text="{Binding KeyScrollUp}" KeyDown="OnKeyBoxKeyDown"/></Grid></Border>
+                  <Border Classes="keyrow" KeyDown="OnKeyRowKeyDown"><Grid ColumnDefinitions="*,Auto"><TextBlock Text="Scroll down" Classes="label"/><TextBox Grid.Column="1" Classes="keybox" Tag="KeyScrollDown" Text="{Binding KeyScrollDown}" KeyDown="OnKeyBoxKeyDown"/></Grid></Border>
+                  <Border Classes="keyrow" KeyDown="OnKeyRowKeyDown"><Grid ColumnDefinitions="*,Auto"><TextBlock Text="Bump ticket" Classes="label"/><TextBox Grid.Column="1" Classes="keybox" Tag="KeyBump" Text="{Binding KeyBump}" KeyDown="OnKeyBoxKeyDown"/></Grid></Border>
+                  <Border Classes="keyrow" KeyDown="OnKeyRowKeyDown"><Grid ColumnDefinitions="*,Auto"><TextBlock Text="Bump item" Classes="label"/><TextBox Grid.Column="1" Classes="keybox" Tag="KeyBumpItem" Text="{Binding KeyBumpItem}" KeyDown="OnKeyBoxKeyDown"/></Grid></Border>
+                  <Border Classes="keyrow" KeyDown="OnKeyRowKeyDown"><Grid ColumnDefinitions="*,Auto"><TextBlock Text="Recall" Classes="label"/><TextBox Grid.Column="1" Classes="keybox" Tag="KeyRecall" Text="{Binding KeyRecall}" KeyDown="OnKeyBoxKeyDown"/></Grid></Border>
+                  <Border Classes="keyrow" KeyDown="OnKeyRowKeyDown" IsVisible="{Binding InProgressFeature}"><Grid ColumnDefinitions="*,Auto"><TextBlock Text="In progress" Classes="label"/><TextBox Grid.Column="1" Classes="keybox" Tag="KeyInProgress" Text="{Binding KeyInProgress}" KeyDown="OnKeyBoxKeyDown"/></Grid></Border>
+                  <Border Classes="keyrow" KeyDown="OnKeyRowKeyDown"><Grid ColumnDefinitions="*,Auto"><TextBlock Text="Delete" Classes="label"/><TextBox Grid.Column="1" Classes="keybox" Tag="KeyDelete" Text="{Binding KeyDelete}" KeyDown="OnKeyBoxKeyDown"/></Grid></Border>
+                  <Border Classes="keyrow" KeyDown="OnKeyRowKeyDown" IsVisible="{Binding TrashFeature}"><Grid ColumnDefinitions="*,Auto"><TextBlock Text="Show deleted" Classes="label"/><TextBox Grid.Column="1" Classes="keybox" Tag="KeyToggleTrash" Text="{Binding KeyToggleTrash}" KeyDown="OnKeyBoxKeyDown"/></Grid></Border>
+                  <Border Classes="keyrow" KeyDown="OnKeyRowKeyDown" IsVisible="{Binding CounterFeature}"><Grid ColumnDefinitions="*,Auto"><TextBlock Text="Switch counter" Classes="label"/><TextBox Grid.Column="1" Classes="keybox" Tag="KeyToggleCounter" Text="{Binding KeyToggleCounter}" KeyDown="OnKeyBoxKeyDown"/></Grid></Border>
+                </UniformGrid>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- ══════════════ PRINTER ══════════════ -->
+          <StackPanel IsVisible="{Binding IsPrinterSection}">
+            <!-- LICENSE (2026-10-18): read-only. A tech reads the machine ID off the screen (a TV has
+                 no keyboard); the license itself is pasted on the LAN settings page. First on the tab so the
+                 ID is on screen as soon as PRINTER opens on a 960x540 TV, without scrolling. -->
+            <Border Classes="card" IsVisible="{Binding HasLicenseInfo}">
+              <StackPanel Spacing="6">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="LICENSE" Classes="card-title" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="{Binding LicenseStateText}" Classes="card-title" Foreground="{DynamicResource SettingsAccentBorder}"/>
+                </Grid>
+                <TextBlock Text="{Binding LicenseDetailText}" Classes="label" TextWrapping="Wrap"/>
+                <TextBlock Text="MACHINE ID" Classes="field-label" Margin="0,6,0,0"/>
+                <TextBlock Text="{Binding MachineIdText}" FontFamily="Consolas,Menlo,monospace" FontSize="26" FontWeight="Bold"
+                                     Foreground="{DynamicResource SettingsTextPrimary}"/>
+                <TextBlock Text="{Binding LicenseHint}" Classes="hint" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Border>
+
+            <!-- Port and database link are short; side by side on landscape they leave room for
+                 the two support cards below without the tab scrolling at 1280x800. -->
+            <UniformGrid Columns="{Binding $parent[views:SettingsView].PairCols}">
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock Text="LISTENER PORT" Classes="card-title"/>
+                <Grid ColumnDefinitions="84,64,180,64,84" HorizontalAlignment="Left">
+                  <RepeatButton Grid.Column="0" Classes="step wide left" Content="-100" Command="{Binding AdjustCommand}" CommandParameter="Port-100"/>
+                  <RepeatButton Grid.Column="1" Classes="step" Command="{Binding AdjustCommand}" CommandParameter="Port-" AutomationProperties.Name="Decrease port"><Path Classes="sign minus"/></RepeatButton>
+                  <Border Grid.Column="2" Classes="readout"><TextBlock Text="{Binding PrinterPort}" Classes="value"/></Border>
+                  <RepeatButton Grid.Column="3" Classes="step" Command="{Binding AdjustCommand}" CommandParameter="Port+" AutomationProperties.Name="Increase port"><Path Classes="sign plus"/></RepeatButton>
+                  <RepeatButton Grid.Column="4" Classes="step wide right" Content="+100" Command="{Binding AdjustCommand}" CommandParameter="Port+100"/>
+                </Grid>
+                <TextBlock Text="The POS prints kitchen tickets to this KDS as if it were a network printer. 9100 is the standard." Classes="hint"/>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="POS FEED LINK" Classes="card-title" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="ADVANCED" Classes="card-title" Foreground="{DynamicResource SettingsAccentBorder}"/>
+                </Grid>
+                <ToggleButton Classes="switch" Margin="-6,0" IsChecked="{Binding PosDbEnabled}"
+                              Content="ENABLE THE POS FEED ADAPTER"
+                              Tag="Adds order type, paid, void, hold and fire and seat detail. Read-only; never the POS API or vendor cloud."/>
+                <StackPanel IsVisible="{Binding PosDbEnabled}" Spacing="12" Margin="0,8,0,0">
+                  <UniformGrid Columns="2" Margin="-6,0">
+                    <StackPanel Margin="6"><TextBlock Text="HOST" Classes="field-label"/><TextBox Classes="dbbox" Text="{Binding PosDbHost}"/></StackPanel>
+                    <StackPanel Margin="6"><TextBlock Text="PORT" Classes="field-label"/><TextBox Classes="dbbox" Text="{Binding PosDbPort}"/></StackPanel>
+                    <StackPanel Margin="6"><TextBlock Text="DATABASE" Classes="field-label"/><TextBox Classes="dbbox" Text="{Binding PosDbDatabase}"/></StackPanel>
+                    <StackPanel Margin="6"><TextBlock Text="READ-ONLY USER" Classes="field-label"/><TextBox Classes="dbbox" Text="{Binding PosDbUser}"/></StackPanel>
+                    <StackPanel Margin="6"><TextBlock Text="PRINTER KEYS (comma separated, empty = all)" Classes="field-label"/><TextBox Classes="dbbox" Text="{Binding PosDbStations}" Watermark="KitchenPrinter1"/></StackPanel>
+                    <StackPanel Margin="6"><TextBlock Text="POLL EVERY (seconds)" Classes="field-label"/><TextBox Classes="dbbox" Text="{Binding PosDbPollSeconds}"/></StackPanel>
+                  </UniformGrid>
+                  <TextBlock Text="The password is never shown or stored here: set LINEBOARD_POS_FEED_PASSWORD in the machine environment." Classes="hint"/>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            </UniformGrid>
+
+            <!-- Diagnostics existed in the view-model but had NO UI at all, so the whole
+                 test-ticket feature was unreachable from the KDS itself. -->
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="6" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Text="TEST TICKETS" Classes="card-title"/>
+                    <TextBlock Text="Sends a real ticket to this machine's own listener, so the listener, parser and board run exactly as they do for the POS." Classes="hint"/>
+                  </StackPanel>
+                  <Button Grid.Column="1" Classes="choice primary" Margin="0" MinWidth="200" Padding="20,0" Content="SEND ALL" Command="{Binding FireAllTestsCommand}"/>
+                </Grid>
+                <ItemsControl ItemsSource="{Binding TestScenarios}" Margin="-4,0">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Button Classes="choice" Margin="4" Width="216" Content="{Binding Name}"
+                              Command="{Binding $parent[ItemsControl].DataContext.FireTestCommand}"
+                              CommandParameter="{Binding}"/>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding TestStatus}" Classes="label"
+                           IsVisible="{Binding TestStatus, Converter={StaticResource BoolToVis}}"
+                           Foreground="{DynamicResource SettingsSuccess}" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Border>
+
+            <!-- Ticket Format Tool, built in (2026-10-05): opens over Settings. Saves rules.json on
+                 its own SAVE, live from the next ticket - not part of this screen's SAVE. -->
+            <Border Classes="card">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="6" VerticalAlignment="Center" Margin="0,0,16,0">
+                  <TextBlock Text="TICKET FORMAT TOOL" Classes="card-title"/>
+                  <TextBlock Classes="hint" Text="Teaches this KDS a new ticket layout from the tickets it has already captured: see each printed line beside what the board makes of it, tune the parse rules, save. Rules apply from the next ticket, no restart. Also on the LAN settings page (Ticket format)."/>
+                </StackPanel>
+                <Button Grid.Column="1" Classes="choice primary" Margin="0" MinWidth="200" Padding="20,0" Content="OPEN TOOL"
+                        IsVisible="{Binding CanOpenTicketTool}" Command="{Binding OpenTicketToolCommand}"/>
+              </Grid>
+            </Border>
+
+            <!-- Send bug report (the owner, 2026-10-05). Sends at once - not part of SAVE. The chips
+                 let a kitchen with no keyboard describe the problem without typing; the note is
+                 optional. Crash reports from an earlier run upload on their own (switch below). -->
+            <Border Classes="card" IsVisible="{Binding HasBugReport}">
+              <StackPanel Spacing="10" DataContext="{Binding BugReport}">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="6" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Text="SEND BUG REPORT" Classes="card-title"/>
+                    <TextBlock Classes="hint" Text="Sends the developer this screen's log and settings (no passwords or PINs) with your note. Tap what went wrong, add a note if you like."/>
+                  </StackPanel>
+                  <Button Grid.Column="1" Classes="choice primary" Margin="0" MinWidth="200" Padding="20,0"
+                          Content="SEND REPORT" Command="{Binding SendCommand}"/>
+                </Grid>
+                <ItemsControl ItemsSource="{Binding QuickPicks}" Margin="-4,0">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Button Classes="choice" Margin="4" MinWidth="176" Padding="16,0" Content="{Binding}"
+                              Command="{Binding $parent[ItemsControl].DataContext.QuickPickCommand}"
+                              CommandParameter="{Binding}"/>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBox Classes="dbbox" Text="{Binding Note}" Watermark="Note (optional) - what happened?"
+                         MaxLength="2000" TextWrapping="Wrap" AcceptsReturn="False"/>
+                <TextBlock Text="Sending..." Classes="label" IsVisible="{Binding IsBusy}"/>
+                <TextBlock Text="{Binding Status}" Classes="label" TextWrapping="Wrap"
+                           IsVisible="{Binding StatusIsSent}" Foreground="{DynamicResource SettingsSuccess}"/>
+                <TextBlock Text="{Binding Status}" Classes="label" TextWrapping="Wrap"
+                           IsVisible="{Binding StatusIsProblem}" Foreground="{DynamicResource SettingsError}"/>
+                <TextBlock Text="{Binding PendingText}" Classes="hint" IsVisible="{Binding HasPending}"/>
+              </StackPanel>
+            </Border>
+            <Border Classes="card" IsVisible="{Binding HasBugReport}">
+              <ToggleButton Classes="switch" Margin="-6,0" IsChecked="{Binding AutoCrashUpload}"
+                            Content="SEND CRASH REPORTS AUTOMATICALLY"
+                            Tag="If this KDS crashes, a report goes to the developer the next time it starts. Off: reports wait here until someone taps SEND REPORT."/>
+            </Border>
+          </StackPanel>
+        </Grid>
+      </ScrollViewer>
+
+      <!-- ── Footer: SAVE on the thumb side; RESET on the far side, two taps away ────
+           RESET TO DEFAULTS is a quiet outline button at the opposite edge from SAVE/CANCEL,
+           so a hand reaching for SAVE cannot land on it. One tap arms it and swaps in a
+           confirm strip (KEEP MY SETTINGS / YES, RESET); the reset itself needs the second,
+           differently-placed tap. It changes this screen only - SAVE still persists. -->
+      <Border Grid.Row="3" Classes="settings-footer" BorderBrush="{DynamicResource SettingsBorder}" BorderThickness="0,1,0,0" Padding="24,14">
+        <Panel>
+          <!-- Normal footer -->
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto" IsVisible="{Binding ShowNormalFooter}">
+            <Button Grid.Column="0" Margin="0,0,16,0" Content="RESET TO DEFAULTS" Classes="footer reset w200"
+                    Command="{Binding AskResetCommand}"/>
+            <TextBlock Grid.Column="1" Text="{Binding Error}" VerticalAlignment="Center" Margin="0,0,16,0"
+                       IsVisible="{Binding Error, Converter={StaticResource BoolToVis}}"
+                       Foreground="{DynamicResource SettingsError}" FontWeight="Bold" FontSize="17" TextWrapping="Wrap"/>
+            <Button Grid.Column="2" Margin="0,0,12,0" Content="CANCEL" Classes="footer w180"
+                    Background="{DynamicResource SettingsButtonSecondary}" BorderBrush="{DynamicResource SettingsControlBorder}"
+                    Command="{Binding $parent[views:MainView].DataContext.CancelSettingsCommand}"/>
+            <Button Grid.Column="3" Content="SAVE" Classes="footer w240"
+                    Background="{DynamicResource SettingsAccent}" BorderBrush="{DynamicResource SettingsAccentBorder}"
+                    Command="{Binding $parent[views:MainView].DataContext.SaveSettingsCommand}"/>
+          </Grid>
+          <!-- Confirm strip: replaces the whole row so SAVE/CANCEL cannot be hit mid-question -->
+          <Border Classes="confirm" IsVisible="{Binding ConfirmingReset}">
+            <Grid ColumnDefinitions="*,Auto,Auto">
+              <TextBlock Grid.Column="0" Classes="label" Margin="0,0,16,0" TextWrapping="Wrap" VerticalAlignment="Center"
+                         Text="Reset every setting on this screen to the defaults? Nothing is saved until you tap SAVE."/>
+              <Button Grid.Column="1" MinWidth="200" Margin="0,0,12,0" Content="KEEP MY SETTINGS" Classes="footer"
+                      Background="{DynamicResource SettingsButtonSecondary}" BorderBrush="{DynamicResource SettingsControlBorder}"
+                      Command="{Binding CancelResetCommand}"/>
+              <Button Grid.Column="2" MinWidth="180" Content="YES, RESET" Classes="footer danger"
+                      Command="{Binding ConfirmResetCommand}"/>
+            </Grid>
+          </Border>
+          <!-- Unsaved-changes strip: X / Esc with edits pending. Esc again = keep editing. -->
+          <Border Classes="confirm" IsVisible="{Binding ConfirmingDiscard}">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+              <TextBlock Grid.Column="0" Classes="label" Margin="0,0,16,0" TextWrapping="Wrap" VerticalAlignment="Center"
+                         Text="You have unsaved changes. Close without saving them?"/>
+              <Button Grid.Column="1" MinWidth="180" Margin="0,0,12,0" Content="KEEP EDITING" Classes="footer"
+                      Background="{DynamicResource SettingsButtonSecondary}" BorderBrush="{DynamicResource SettingsControlBorder}"
+                      Command="{Binding KeepEditingCommand}"/>
+              <Button Grid.Column="2" MinWidth="160" Margin="0,0,12,0" Content="DISCARD" Classes="footer danger"
+                      Command="{Binding $parent[views:MainView].DataContext.CancelSettingsCommand}"/>
+              <Button Grid.Column="3" MinWidth="160" Content="SAVE" Classes="footer"
+                      Background="{DynamicResource SettingsAccent}" BorderBrush="{DynamicResource SettingsAccentBorder}"
+                      Command="{Binding $parent[views:MainView].DataContext.SaveSettingsCommand}"/>
+            </Grid>
+          </Border>
+        </Panel>
+      </Border>
+
+      <!-- ── Ticket Format Tool: over the whole Settings screen (SettingsViewModel.TicketTool.cs) ── -->
+      <Panel Grid.Row="0" Grid.RowSpan="4" IsVisible="{Binding IsTicketToolOpen}">
+        <views:TicketToolView DataContext="{Binding TicketTool}"/>
+      </Panel>
+
+      <!-- ── PIN keypad: over the whole Settings screen. Digits show masked; a support code
+           (letters) shows as typed, on a 32-key Crockford pad. Esc / CANCEL closes it. ── -->
+      <Panel Grid.Row="0" Grid.RowSpan="4" IsVisible="{Binding PinPadOpen}">
+        <Border Background="{DynamicResource KdsScrim}"/>
+        <Border Background="{DynamicResource SettingsPanelBackground}" BorderBrush="{DynamicResource SettingsAccentBorder}"
+                BorderThickness="2" CornerRadius="14" Padding="24,20" MaxWidth="560" Margin="16"
+                HorizontalAlignment="Center" VerticalAlignment="Center">
+          <StackPanel Spacing="12">
+            <TextBlock Text="{Binding PinPadTitle}" Classes="card-title" FontSize="17"/>
+            <TextBlock Text="{Binding PinPadPrompt}" Classes="hint" TextWrapping="Wrap"/>
+            <Border Classes="readout" MinHeight="64">
+              <TextBlock Text="{Binding PinPadDisplay}" Classes="value" FontSize="34" LetterSpacing="6"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <TextBlock Text="{Binding PinPadMessage}" Foreground="{DynamicResource SettingsError}" FontWeight="Bold"
+                       IsVisible="{Binding PinPadMessage, Converter={StaticResource BoolToVis}}" TextWrapping="Wrap"/>
+            <UniformGrid Columns="3" Margin="-4,0" IsVisible="{Binding !PinPadIsCode}">
+              <Button Classes="choice" FontSize="28" Margin="4" Content="1" Command="{Binding PinPadKeyCommand}" CommandParameter="1"/>
+              <Button Classes="choice" FontSize="28" Margin="4" Content="2" Command="{Binding PinPadKeyCommand}" CommandParameter="2"/>
+              <Button Classes="choice" FontSize="28" Margin="4" Content="3" Command="{Binding PinPadKeyCommand}" CommandParameter="3"/>
+              <Button Classes="choice" FontSize="28" Margin="4" Content="4" Command="{Binding PinPadKeyCommand}" CommandParameter="4"/>
+              <Button Classes="choice" FontSize="28" Margin="4" Content="5" Command="{Binding PinPadKeyCommand}" CommandParameter="5"/>
+              <Button Classes="choice" FontSize="28" Margin="4" Content="6" Command="{Binding PinPadKeyCommand}" CommandParameter="6"/>
+              <Button Classes="choice" FontSize="28" Margin="4" Content="7" Command="{Binding PinPadKeyCommand}" CommandParameter="7"/>
+              <Button Classes="choice" FontSize="28" Margin="4" Content="8" Command="{Binding PinPadKeyCommand}" CommandParameter="8"/>
+              <Button Classes="choice" FontSize="28" Margin="4" Content="9" Command="{Binding PinPadKeyCommand}" CommandParameter="9"/>
+              <Button Classes="choice" Margin="4" Content="CLEAR" Command="{Binding PinPadClearCommand}"/>
+              <Button Classes="choice" FontSize="28" Margin="4" Content="0" Command="{Binding PinPadKeyCommand}" CommandParameter="0"/>
+              <Button Classes="choice" Margin="4" Content="BACK" Command="{Binding PinPadBackCommand}"/>
+            </UniformGrid>
+            <StackPanel Spacing="8" IsVisible="{Binding PinPadIsCode}">
+              <ItemsControl ItemsSource="{Binding CodeKeys}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><UniformGrid Columns="8"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Button Classes="choice" FontSize="20" Margin="3" MinHeight="52" Content="{Binding}"
+                            Command="{Binding $parent[views:SettingsView].DataContext.PinPadKeyCommand}" CommandParameter="{Binding}"/>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <UniformGrid Columns="2" Margin="-4,0">
+                <Button Classes="choice" Content="CLEAR" Command="{Binding PinPadClearCommand}"/>
+                <Button Classes="choice" Content="BACK" Command="{Binding PinPadBackCommand}"/>
+              </UniformGrid>
+            </StackPanel>
+            <UniformGrid Columns="2" Margin="-4,4,-4,0">
+              <Button Content="CANCEL" Classes="footer" Margin="4,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                      Background="{DynamicResource SettingsButtonSecondary}" BorderBrush="{DynamicResource SettingsControlBorder}"
+                      Command="{Binding ClosePinPadCommand}"/>
+              <Button Content="OK" Classes="footer" Margin="4,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                      Background="{DynamicResource SettingsAccent}" BorderBrush="{DynamicResource SettingsAccentBorder}"
+                      Command="{Binding PinPadOkCommand}"/>
+            </UniformGrid>
+          </StackPanel>
+        </Border>
+      </Panel>
+    </Grid>
+  </Border>
+</UserControl>

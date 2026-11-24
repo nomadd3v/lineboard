@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+    <PackageReference Include="xunit" Version="2.6.6" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.5.6" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\LineBoard.Core\LineBoard.Core.csproj" />
+    <!-- The UI view-models were entirely untestable until now: the suite could not see
+         LineBoard.UI, so SettingsViewModel, KdsViewModel and every command they expose had ZERO
+         coverage. That is how eleven key mappings could stop being rendered without a single
+         test going red. Avalonia is only pulled in for its Color/Brush types here; no toolkit
+         initialisation is required to construct and drive a view-model. -->
+    <ProjectReference Include="..\..\src\LineBoard.UI\LineBoard.UI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Fixtures\ticket_with_items.bin" />
+    <EmbeddedResource Include="Fixtures\indent_ticket.bin" />
+    <EmbeddedResource Include="Fixtures\indent_noorder_ticket.bin" />
+    <EmbeddedResource Include="Fixtures\pizza_ticket.bin" />
+    <EmbeddedResource Include="Fixtures\indent_void_ticket.bin" />
+    <EmbeddedResource Include="Fixtures\indent_spanish_ticket.bin" />
+  </ItemGroup>
+
+</Project>

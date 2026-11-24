@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cleartext HTTP is allowed to ONE address: the licence server's dev-licence renewal service on the dev
+     tailnet (DevLicense.RenewUrl, http://127.0.0.1:5337). Everything else keeps Android's
+     default (no cleartext on API 28+). The renewal client also uses managed sockets
+     (SocketsHttpHandler), so this is belt and braces for the Java network stack. -->
+<network-security-config>
+  <domain-config cleartextTrafficPermitted="true">
+    <domain includeSubdomains="false">127.0.0.1</domain>
+  </domain-config>
+</network-security-config>
