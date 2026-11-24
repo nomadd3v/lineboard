@@ -1,8 +1,8 @@
-# KDS input and hardware: bump bars, remotes, TV boxes (2026-10-18)
+# KDS input and hardware: bump bars, remotes, TV boxes
 
 How each kind of box can take kitchen input, what it can't do, and which hardware is worth buying.
-This is research plus what the code does today. **Nothing on a real bump bar has been tested on
-Android yet** (see *Open tests*).
+This is research plus what the code does today. **Bump-bar input on Android has not been
+verified on hardware yet** (see *Open tests*).
 
 ## Summary
 
@@ -13,7 +13,7 @@ Android yet** (see *Open tests*).
 | Fire TV, **Vega OS** (Fire TV Stick 4K Select, 2026 Stick HD, and future sticks) | **no** — Appstore only, no sideloading | — | — | **Do not buy.** Not Android; our APK can't run. |
 | Google TV / Android TV certified (onn 4K / 4K Pro, Google TV Streamer, Chromecast with Google TV) | yes (sideload) | USB HID (onn 4K Pro has USB-A; Chromecast GTV needs a USB-C server); Bluetooth | possible: Settings > Default apps > Home on some builds, or ADB | Best low-cost option. |
 | Generic AOSP boxes (Amlogic / Allwinner / Rockchip "X96", "H96", "T95"…) | yes | USB HID (2+ USB-A ports usually); USB serial possible with app work | yes, can usually be the default launcher | Cheapest and most flexible, **but** high malware risk (BadBox 2.0). Only from a vetted supplier. |
-| low-end tablet / POS-branded Android | yes | per vendor; usually USB HID | per vendor | Already tested for D-pad/OK bump (2026-10-16). |
+| low-end tablet / POS-branded Android | yes | per vendor; usually USB HID | per vendor | D-pad/OK bump works through the same remote layer. |
 
 ## Input methods
 
@@ -73,7 +73,7 @@ worth it if a customer already owns serial bars.
 
 ## Open tests (need hardware)
 
-- [ ] HID bump bar (KB1700U or similar) on the home Fire TV through an OTG power splitter: every
+- [ ] HID bump bar (KB1700U or similar) on a Fire OS stick through an OTG power splitter: every
       key reaches the KDS, no low-power warning.
 - [ ] Same bar on a Google TV box with USB-A; can the KDS be set as the Home app there.
 - [ ] Item-by-item bump from the Fire TV remote (F8 / Fast-forward).

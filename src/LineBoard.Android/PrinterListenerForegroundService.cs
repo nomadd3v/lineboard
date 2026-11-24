@@ -9,7 +9,7 @@ using LineBoard.UI;
 namespace LineBoard.Android;
 
 [Service(
-    Name = "com.dev.lineboard.PrinterListenerForegroundService",
+    Name = "agency.buildbridge.lineboard.PrinterListenerForegroundService",
     Enabled = true,
     Exported = false,
     ForegroundServiceType = ForegroundService.TypeDataSync)]
@@ -38,7 +38,7 @@ public class PrinterListenerForegroundService : Service
 
     private void EnsureChannel()
     {
-        // Channels are Android 8+. Older Fire TV sticks (Android 7.1, API 25) run without one.
+        // Channels are Android 8+. Older devices (Android 7.1, API 25) run without one.
         if (!OperatingSystem.IsAndroidVersionAtLeast(26)) return;
         var nm = (NotificationManager?)GetSystemService(NotificationService);
         if (nm is null) return;

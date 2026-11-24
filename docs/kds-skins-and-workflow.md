@@ -1,9 +1,8 @@
 # KDS skins and restaurant workflow
 
-This document is the implementation brief for the selectable KDS skins. It is
-based on an on-site consultation recorded on 2026-08-06 and the approved
-visual mockups. The restaurant workflow takes precedence over decorative
-similarity when the two conflict.
+This document describes how the selectable KDS skins are built and the kitchen
+workflow they all share. Where the kitchen workflow and a skin's decorative
+styling conflict, the workflow takes precedence.
 
 ## Shared behavior; skin-owned composition
 
@@ -60,7 +59,7 @@ High priority:
 Server name is useful but must not compete with items or elapsed time. Seat labels
 must be parsed as grouping headers rather than ordinary menu lines.
 
-## Parsing constraints observed in the restaurant
+## Parsing constraints
 
 Receipt text can contain modifiers beginning with digits, such as `3 Piece`,
 `1 Patty`, and doneness like `Crispy` or `Well Done`. Numeric prefixes must not
@@ -90,24 +89,24 @@ stacking.
 
 Use a RAW Standard TCP/IP port with the Windows `Generic / Text Only` driver
 for the POS-to-KDS queue. It retains receipt text, line boundaries, and modifier
-indentation. Do not substitute a receipt-printer vendor's graphical Windows
+indentation. Do not substitute a printer vendor's graphical Windows
 driver merely because its model name matches the physical printer.
 
 Controlled captures used the same 14-line ticket and disposable
-queues:
+queues (driver names generalised):
 
 | Driver | Captured bytes | Raster payload | Semantic score | Result |
 | --- | ---: | ---: | ---: | --- |
 | Generic / Text Only | 305 | 0% | 94/100 | Recommended |
-| Star TSP650II Cutter 3.1.0.0 | 10,191 | 69% | 0/100 | Reject; rasterizes text |
-| BIXOLON SRP-F310 4.2.3.0 | n/a | n/a | n/a | Reject; queue creation fails on current Windows |
+| Vendor graphical driver A | 10,191 | 69% | 0/100 | Reject; rasterizes text |
+| Vendor graphical driver B | n/a | n/a | n/a | Reject; queue creation fails on current Windows |
 
 The generic driver emits bare carriage returns in this configuration. The KDS
 parser therefore treats CR, LF, and CRLF as line separators. Direct ESC/POS is
 also acceptable when the POS emits native text commands; ESC/POS permits both
 text and raster graphics, so the protocol name alone is not proof that a stream
-is parseable. Use `deploy/tools/analyze_print_capture.py` to score an unfamiliar
-queue before putting it into service.
+is parseable. Capture an unfamiliar queue's raw output and confirm it parses (for example with
+`tools/send_ticket.py` as a reference stream) before putting it into service.
 
 ## Touch settings
 
@@ -125,10 +124,10 @@ increment/decrement controls and bounded values. Required station settings inclu
 
 A skin is ready only when:
 
-- its complete screen resembles its approved mockup at the target aspect ratio;
+- its complete screen matches its design reference at the target aspect ratio;
 - card count adapts to screen and text size without clipping;
 - items and modifiers have independent, visible kitchen/expo states;
 - ordinary tickets do not receive decorative urgency headers;
 - all controls meet touch sizing and require no keyboard;
 - station direction, scrolling, explicit bump, recall, and reprint remain usable;
-- a live capture is compared with the mockup rather than judging XAML alone.
+- a rendered capture (see `tools/LineBoard.Shots`) is compared with the design reference rather than judging XAML alone.

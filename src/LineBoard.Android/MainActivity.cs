@@ -37,8 +37,8 @@ public class MainActivity : AvaloniaMainActivity<App>
         AndroidBootstrap.StartWebSettingsOnce();
         // Listen now (a background socket task, idempotent) but start the keep-alive service only
         // once the board has finished its first layout: the service's OnStartCommand runs on the
-        // main thread, and a slow cold start (160 restored tickets on a low-end tablet) held it past
-        // Android's 20 s service deadline -> "LineBoard isn't responding" (2026-10-16).
+        // main thread, and a slow cold start (many restored tickets on a low-end device) can hold it past
+        // Android's 20 s service deadline, which shows "LineBoard isn't responding".
         App.Services.GetRequiredService<IPrinterListenerService>().Start();
         Avalonia.Threading.Dispatcher.UIThread.Post(StartPrinterListenerService,
             Avalonia.Threading.DispatcherPriority.ApplicationIdle);
@@ -51,7 +51,7 @@ public class MainActivity : AvaloniaMainActivity<App>
     }
 
     // TV remote: OK becomes Return (bumps on the board, presses the focused control in Settings);
-    // Back becomes Escape so it closes Settings / Trash and never exits the KDS; the Fire TV's
+    // Back becomes Escape so it closes Settings / Trash and never exits the KDS; a TV remote's
     // Menu and media buttons become F-keys that TvRemote maps to Settings, Recall, In progress and
     // Bump item. Avalonia does not translate the media keycodes itself.
     public override bool DispatchKeyEvent(KeyEvent? e)

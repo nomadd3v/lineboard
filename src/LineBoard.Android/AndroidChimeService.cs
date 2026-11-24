@@ -15,6 +15,6 @@ public sealed class AndroidChimeService : IChimeService
             var ringtone = RingtoneManager.GetRingtone(Application.Context, uri);
             ringtone?.Play();
         }
-        catch { }
+        catch { } // the chime is best-effort; a missing or failing ringtone must never affect the board
     }
 }

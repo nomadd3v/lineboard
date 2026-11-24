@@ -24,13 +24,13 @@ internal static class AndroidBootstrap
             services.AddSingleton<IPosFeedService, SamplePosFeed>();
             services.AddSingleton<IPrinterListenerService, PrinterListenerService>();
             services.AddSingleton<IChimeService, AndroidChimeService>();
-            // Licensing on Android (2026-10-18). Every Android device reports the same machine name,
+            // Licensing on Android. Every Android device reports the same machine name,
             // so the machine id comes from ANDROID_ID - set BEFORE anything reads a fingerprint.
             LicenseCodec.DeviceIdProvider = DeviceId;
             // No Tailscale CLI here: a verified check-in with the licence server's renewal service is the
             // tailnet proof for a dev licence (DevLicense.CheckInEvery). Customer licences ignore it.
-            // KdsViewModel has required ILicenseService since the licensing work; without it the
-            // Android head crashed on launch (CannotResolveService), first seen on a low-end tablet 2026-10-16.
+            // KdsViewModel requires ILicenseService; without this registration the Android head fails
+            // at launch with CannotResolveService.
             var license = new LicenseService(new LicenseServiceOptions
             {
                 Probe = new CheckInProbe(),
@@ -44,18 +44,18 @@ internal static class AndroidBootstrap
                 sp.GetRequiredService<ISettingsService>(), relay: null,
                 rules: sp.GetRequiredService<IRulesService>(), license: license));
             services.AddSingleton<KdsViewModel>();
-            // Low-end renderer: build about 1.5 screens of cards, not every ticket (Fire TV / low-end tablet).
+            // Low-end renderer: build about 1.5 screens of cards, not every ticket (low-end TV box / tablet).
             // A Core static on purpose - see RenderBudget for why not KdsViewModel.
             LineBoard.Core.Layout.RenderBudget.Pages = 1.5;
             LineBoard.Core.Layout.RenderBudget.AdmitPerPass = 1;
             LineBoard.Core.Layout.RenderBudget.DeferTeardown = true;   // lever B: retire cards, tear down on idle
-            LineBoard.UI.Diagnostics.AvaloniaLayoutLogSink.SlowPassMs = 200;   // perf dig: explain any layout pass >= 200 ms
+            LineBoard.UI.Diagnostics.AvaloniaLayoutLogSink.SlowPassMs = 200;   // log any layout pass that takes >= 200 ms
             LineBoard.Core.Layout.RenderBudget.LeanCards = true;
             // TV remote buttons (Menu / Back / media keys) drive Settings and the board - see TvRemote.
-            // Only on a TV: on a phone the remote mapping put focus rings on a touch board (2026-10-17).
+            // Only on a TV: on a phone the remote mapping would put focus rings on a touch board.
             LineBoard.UI.Input.TvRemote.Enabled = global::Android.App.Application.Context.PackageManager?
                 .HasSystemFeature(global::Android.Content.PM.PackageManager.FeatureLeanback) ?? true;
-            // Layout-pass timing into the KDS log (perf work, 2026-10-16).
+            // Layout-pass timing goes into the KDS log.
             Avalonia.Logging.Logger.Sink = new LineBoard.UI.Diagnostics.AvaloniaLayoutLogSink();
             App.Services = services.BuildServiceProvider();
             App.Services.GetRequiredService<ILicenseService>().Refresh();
@@ -76,7 +76,7 @@ internal static class AndroidBootstrap
     private static string? _deviceId;
 
     /// <summary>
-    /// Settings.Secure.ANDROID_ID: per device (API 25 / Fire OS 7), per device + signing key on
+    /// Settings.Secure.ANDROID_ID: per device (API 25), per device + signing key on
     /// API 26+, reset by a factory reset. When it is missing (or the old emulator constant) a
     /// random id persisted in app storage stands in - never the machine name, which every Android
     /// device shares.

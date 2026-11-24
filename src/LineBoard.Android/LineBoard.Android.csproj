@@ -8,7 +8,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>LineBoard.Android</RootNamespace>
     <AssemblyName>LineBoard.Android</AssemblyName>
-    <ApplicationId>com.dev.lineboard</ApplicationId>
+    <ApplicationId>agency.buildbridge.lineboard</ApplicationId>
     <ApplicationVersion>1</ApplicationVersion>
     <ApplicationDisplayVersion>0.6.0</ApplicationDisplayVersion>
   </PropertyGroup>
