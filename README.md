@@ -139,6 +139,12 @@ Working and tested, but extracted from a private production code base and still 
   `BugReports.Endpoint` at your own collector or leave it off.
 - Not affiliated with, endorsed by or supported by any POS vendor.
 
+## Development history
+
+This public copy starts with a fresh history. The product was built in a private repository; this card is generated from that repository's git log (all branches) and GitHub's language stats on 2026-12-14.
+
+![Development history](docs/development-history.svg)
+
 ## License
 
 Copyright (c) 2026 Aaron Neece. All rights reserved. The source is published for portfolio review only and is not open source; see [LICENSE](LICENSE). For licensing, email hello@buildbridge.agency.
