@@ -1,0 +1,3 @@
+# False positives: placeholder machine ids in a unit test (replaced in a later commit).
+be13bae36472404716f5ba028e469030658ef06b:tests/LineBoard.Tests/PinTests.cs:generic-api-key:196
+be13bae36472404716f5ba028e469030658ef06b:tests/LineBoard.Tests/PinTests.cs:generic-api-key:197

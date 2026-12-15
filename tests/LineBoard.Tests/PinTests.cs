@@ -182,7 +182,7 @@ public class PinTests
     // ── Support reset code ────────────────────────────────────────────────────
 
     private static readonly byte[] ResetKey = AdminResetCode.DeriveKey(Encoding.ASCII.GetBytes("test private key bytes"));
-    private const string Machine = "0123456789abcdef";
+    private const string Machine = "machine-0001";
 
     [Fact]
     public void ResetCode_IsShort_AndVerifiesForThisMachineOnly()
@@ -193,8 +193,8 @@ public class PinTests
 
         Assert.Equal(ResetCodeResult.Ok, AdminResetCode.Verify(code, ResetKey, Machine, issued, 0, out var bucket));
         Assert.Equal(AdminResetCode.HourBucket(issued), bucket);
-        Assert.Equal(ResetCodeResult.Ok, AdminResetCode.Verify(code.ToLowerInvariant().Replace("-", " "), ResetKey, "0123456789ABCDEF", issued, 0, out _));
-        Assert.Equal(ResetCodeResult.Invalid, AdminResetCode.Verify(code, ResetKey, "fedcba9876543210", issued, 0, out _));
+        Assert.Equal(ResetCodeResult.Ok, AdminResetCode.Verify(code.ToLowerInvariant().Replace("-", " "), ResetKey, Machine.ToUpperInvariant(), issued, 0, out _));
+        Assert.Equal(ResetCodeResult.Invalid, AdminResetCode.Verify(code, ResetKey, "machine-0002", issued, 0, out _));
         Assert.Equal(ResetCodeResult.Invalid, AdminResetCode.Verify(code, AdminResetCode.DeriveKey([1, 2, 3]), Machine, issued, 0, out _));
         Assert.Equal(ResetCodeResult.Invalid, AdminResetCode.Verify("ABCDE-FGHJK", ResetKey, Machine, issued, 0, out _));
         Assert.Equal(ResetCodeResult.Invalid, AdminResetCode.Verify("", ResetKey, Machine, issued, 0, out _));
