@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      # Desktop head and the test project only. The Android head needs the Android workload and
+      # the Browser head needs wasm-tools, so they are not built here.
+      - run: dotnet build src/LineBoard.Desktop --configuration Release
+      - run: dotnet test tests/LineBoard.Tests --configuration Release

@@ -1,5 +1,7 @@
 # LineBoard
 
+[![CI](https://github.com/nomadd3v/lineboard/actions/workflows/ci.yml/badge.svg)](https://github.com/nomadd3v/lineboard/actions/workflows/ci.yml)
+
 An open, any-device **kitchen display system (KDS)**. LineBoard takes the kitchen tickets your
 point-of-sale already prints, shows them as live, colour-aging cards on any screen in the kitchen,
 and lets cooks bump, recall and check off items by touch, mouse, keyboard, TV remote or bump bar.
@@ -70,7 +72,15 @@ POS --RAW TCP :9100 (ESC/POS)--> PrinterListener --> EscPosParser --> OrderServi
 
 ## Build, run, test
 
-Requires the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+Requires the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0). To see it in about a minute:
+
+```bash
+git clone https://github.com/nomadd3v/lineboard && cd lineboard
+dotnet run --project src/LineBoard.Desktop     # the board; then, in a second terminal:
+python3 tools/send_ticket.py 127.0.0.1 9100    # sends it a fake ticket
+```
+
+CI builds the Desktop head and runs the xUnit suite (769 tests) on every push; the Android and Browser heads are not built in CI because they need extra workloads.
 
 ```bash
 dotnet build src/LineBoard.Desktop  # Core + UI + Desktop head (no extra workloads)
